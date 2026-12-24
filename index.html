@@ -10,38 +10,7 @@
     <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="SB-Mid-client-GANTI_CLIENT_KEY_ANDA"></script>
     <!-- Tone.js untuk efek suara tanpa URL eksternal -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(function () {
-    const db = supabase.createClient('https://kvybcfosyhdmydoynpsd.supabase.co', 'sb_publishable_MShXdKVEpxqAC4q5zjXdDw_pAyvL96o');
-    const nama = () => { try { return JSON.parse(localStorage.getItem('cpns_profil')) || 'Peserta'; } catch (e) { return 'Peserta'; } };
-
-    // Kirim skor setelah game selesai
-    const selesaiLama = selesaikanGame;
-    selesaikanGame = async function () {
-        selesaiLama();
-        const baris = { nama: nama(), persen: Math.round(skorTotal / (soalSesi.length * 5) * 100), mode: currentMode };
-        const { data } = await db.auth.getSession();
-        if (!data.session) await db.auth.signInAnonymously();
-        const { error } = await db.from('skor').insert(baris);
-        if (error) console.error(error);
-    };
-
-    // Tampilkan 10 skor teratas
-    document.getElementById('btn-profil').addEventListener('click', async () => {
-        const { data, error } = await db.from('skor').select('nama, persen, mode')
-            .order('persen', { ascending: false }).limit(10);
-        if (error) return console.error(error);
-        const papan = document.getElementById('papan');
-        papan.replaceChildren(...data.map(x => {
-            const li = document.createElement('li');
-            li.textContent = `${x.nama} — ${x.persen}% (${x.mode})`;
-            return li;
-        }));
-    });
-})();
-</script>
-    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+	<!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
@@ -99,63 +68,7 @@
     </style>
 </head>
 <body class="flex flex-col justify-between selection:bg-amber-400 selection:text-slate-900">
-<script>
-(function () {
-    const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-    const simpan = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-    const aman = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-
-    // Tombol profil & dialog
-    document.getElementById('screen-menu').insertAdjacentHTML('afterbegin',
-        '<button id="btn-profil" class="w-full glass-card rounded-2xl p-4 text-left font-bold"></button>');
-    document.body.insertAdjacentHTML('beforeend',
-        '<dialog id="dlg-profil" class="w-[92%] max-w-md rounded-3xl p-6 bg-slate-900 text-white border border-slate-700">' +
-        '<h3 class="text-xl font-extrabold mb-3">👤 Profil & Leaderboard</h3>' +
-        '<input id="nama-user" maxlength="20" placeholder="Nama kamu" class="w-full mb-3 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700">' +
-        '<p id="stat-user" class="text-sm text-slate-300 mb-3"></p>' +
-        '<ol id="papan" class="text-sm space-y-1 list-decimal pl-5"></ol>' +
-        '<button id="tutup-profil" class="mt-4 w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold">Simpan & Tutup</button>' +
-        '</dialog>');
-
-    const el = id => document.getElementById(id);
-    const nama = () => baca('cpns_profil', 'Peserta');
-    const tombol = () => el('btn-profil').textContent = '👤 ' + nama() + ' • Lihat profil & leaderboard';
-
-    el('btn-profil').onclick = () => {
-        const papan = baca('cpns_board', []);
-        const milik = papan.filter(x => x.nama === nama());
-        el('nama-user').value = nama();
-        el('stat-user').textContent = 'Sesi tercatat: ' + milik.length + ' • Terbaik: ' + Math.max(0, ...milik.map(x => x.persen)) + '%';
-        el('papan').innerHTML = papan.slice(0, 10).map(x =>
-            '<li><b>' + aman(x.nama) + '</b> — ' + x.persen + '% (' + x.skor + '/' + x.maks + ')</li>').join('') || 'Belum ada skor.';
-        el('dlg-profil').showModal();
-    };
-    el('tutup-profil').onclick = () => {
-        simpan('cpns_profil', el('nama-user').value.trim() || 'Peserta');
-        el('dlg-profil').close();
-        tombol();
-    };
-
-    // Catat skor setiap game selesai
-    const selesaiAsli = selesaikanGame;
-    selesaikanGame = function () {
-        selesaiAsli();
-        const maks = soalSesi.length * 5;
-        const papan = baca('cpns_board', []);
-        papan.push({ nama: nama(), skor: skorTotal, maks: maks, persen: Math.round(skorTotal / maks * 100) });
-        papan.sort((a, b) => b.persen - a.persen || b.maks - a.maks);
-        simpan('cpns_board', papan.slice(0, 50));
-    };
-    tombol();
-
-    // Matikan simulasi bayar yang membuka Pro secara gratis
-    if (!MIDTRANS_BACKEND_ENDPOINT) {
-        bayarDenganMidtrans = () => alert('Pembayaran online belum tersedia.');
-    }
-})();
-</script>
-
-    <!-- ==================== HEADER GAME ==================== -->
+<!-- ==================== HEADER GAME ==================== -->
     <header class="w-full border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 cursor-pointer group" onclick="kembaliKeMenu()">
@@ -1954,5 +1867,60 @@
             showScreen('screen-menu');
         }
     </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script id="profil-arena">
+(function () {
+    const db = window.supabase ? supabase.createClient('https://kvybcfosyhdmydoynpsd.supabase.co', 'sb_publishable_MShXdKVEpxqAC4q5zjXdDw_pAyvL96o') : null;
+    const el = id => document.getElementById(id);
+    const nama = () => { try { return JSON.parse(localStorage.getItem('cpns_profil')) || 'Peserta'; } catch (e) { return 'Peserta'; } };
+
+    el('screen-menu').insertAdjacentHTML('afterbegin',
+        '<button id="btn-profil" class="w-full glass-card rounded-2xl p-4 text-left font-bold"></button>');
+    document.body.insertAdjacentHTML('beforeend',
+        '<dialog id="dlg-profil" class="w-[92%] max-w-md rounded-3xl p-6 bg-slate-900 text-white border border-slate-700" style="margin:auto">' +
+        '<h3 class="text-xl font-extrabold mb-3">👤 Profil & Leaderboard</h3>' +
+        '<input id="nama-user" maxlength="20" placeholder="Nama kamu" class="w-full mb-3 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700">' +
+        '<ol id="papan" class="text-sm space-y-1 list-decimal pl-5"></ol>' +
+        '<button id="tutup-profil" class="mt-4 w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold">Simpan & Tutup</button></dialog>');
+
+    const label = () => el('btn-profil').textContent = '👤 ' + nama() + ' • Profil & leaderboard';
+    const isi = teks => { const li = document.createElement('li'); li.textContent = teks; return li; };
+
+    el('btn-profil').onclick = async () => {
+        el('nama-user').value = nama();
+        el('papan').replaceChildren(isi('Memuat...'));
+        el('dlg-profil').showModal();
+        if (!db) return el('papan').replaceChildren(isi('Supabase tidak bisa dimuat.'));
+        const { data, error } = await db.from('skor').select('nama, persen, mode').order('persen', { ascending: false }).limit(10);
+        if (error) return el('papan').replaceChildren(isi('Gagal memuat: ' + error.message));
+        el('papan').replaceChildren(...(data.length ? data.map(x => isi(x.nama + ' — ' + x.persen + '% (' + x.mode + ')')) : [isi('Belum ada skor.')]));
+    };
+    el('tutup-profil').onclick = () => {
+        localStorage.setItem('cpns_profil', JSON.stringify(el('nama-user').value.trim() || 'Peserta'));
+        el('dlg-profil').close();
+        label();
+    };
+
+    const selesaiAsli = selesaikanGame;
+    selesaikanGame = async function () {
+        selesaiAsli();
+        if (!db) return;
+        const baris = { nama: nama(), persen: Math.round(skorTotal / (soalSesi.length * 5) * 100), mode: currentMode };
+        const { data } = await db.auth.getSession();
+        if (!data.session) {
+            const masuk = await db.auth.signInAnonymously();
+            if (masuk.error) return console.error(masuk.error);
+        }
+        const { error } = await db.from('skor').insert(baris);
+        if (error) console.error(error);
+    };
+    label();
+
+    // Matikan simulasi bayar yang membuka Pro secara gratis
+    if (typeof MIDTRANS_BACKEND_ENDPOINT !== 'undefined' && !MIDTRANS_BACKEND_ENDPOINT) {
+        bayarDenganMidtrans = () => alert('Pembayaran online belum tersedia.');
+    }
+})();
+</script>
 </body>
 </html>
