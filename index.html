@@ -6,11 +6,13 @@
     <title>CPNS Arena - Game Latihan Tes SKD (TWK, TIU, TKP)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Midtrans Snap.js (Ganti ke app.midtrans.com/snap/snap.js untuk Production) -->
-    <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="SB-Mid-client-GANTI_CLIENT_KEY_ANDA"></script>
+    <!-- QRCode.js untuk membuat gambar QRIS dinamis langsung di browser -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- Tone.js untuk efek suara tanpa URL eksternal -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-	<!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
@@ -68,7 +70,8 @@
     </style>
 </head>
 <body class="flex flex-col justify-between selection:bg-amber-400 selection:text-slate-900">
-<!-- ==================== HEADER GAME ==================== -->
+
+    <!-- ==================== HEADER GAME ==================== -->
     <header class="w-full border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 cursor-pointer group" onclick="kembaliKeMenu()">
@@ -132,6 +135,12 @@
 
         <!-- LAYAR 1: MENU UTAMA & PILIH KATEGORI -->
         <section id="screen-menu" class="animate-pop space-y-6">
+            <!-- Tombol Profil & Leaderboard Supabase -->
+            <button id="btn-profil" onclick="bukaModalProfil()" class="w-full glass-card hover:border-amber-400/60 rounded-2xl p-4 text-left font-bold flex items-center justify-between transition cursor-pointer">
+                <span id="profil-btn-text">👤 Peserta • Lihat profil &amp; leaderboard</span>
+                <span id="supabase-status-pill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">Supabase Aktif</span>
+            </button>
+
             <div class="text-center max-w-2xl mx-auto space-y-3">
                 <div class="flex justify-center mb-1">
                     <div class="w-20 h-20 rounded-3xl bg-gradient-to-b from-blue-900/90 to-slate-900 border-2 border-amber-400/80 shadow-xl shadow-amber-500/20 flex items-center justify-center animate-float">
@@ -224,19 +233,19 @@
                 </button>
             </div>
 
-            <!-- Bar Khusus Member Pro: Latihan Soal Salah -->
+            <!-- Bar Khusus: Bank Latihan Soal Salah (Gratis untuk Semua Peserta) -->
             <div id="weakness-drill-bar" class="glass-card rounded-2xl p-4 border border-purple-400/40 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <span class="text-2xl">🎯</span>
+                    <span id="weakness-lock-icon" class="text-2xl">🎯</span>
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="font-extrabold text-sm sm:text-base text-white">Bank Latihan Soal Salah</span>
-                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">PRO</span>
+                            <span id="weakness-badge-status" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">GRATIS SEMUA PESERTA</span>
                         </div>
-                        <p class="text-xs text-slate-300">Tersimpan <b id="wrong-bank-count" class="text-amber-300">0</b> soal yang belum maksimal untuk diulang.</p>
+                        <p id="weakness-desc-text" class="text-xs text-slate-300">Tersimpan <b id="wrong-bank-count" class="text-amber-300">0</b> soal yang belum maksimal untuk diulang gratis kapan saja.</p>
                     </div>
                 </div>
-                <button onclick="mulaiLatihanSoalSalah()" class="game-btn bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer">
+                <button id="btn-weakness-drill" onclick="mulaiLatihanSoalSalah()" class="game-btn bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer">
                     Latih Ulang Soal Salah →
                 </button>
             </div>
@@ -360,68 +369,39 @@
                     </p>
                 </div>
 
-                <!-- Kotak Total Skor -->
-                <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-5">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Skor CAT Kamu</div>
-                    <div class="flex items-baseline justify-center gap-2 mt-1">
-                        <span id="result-total-score" class="font-mono-num text-4xl sm:text-5xl font-extrabold text-amber-400">0</span>
-                        <span id="result-max-score" class="font-mono-num text-lg font-bold text-slate-400">/ 150</span>
+                <!-- Skor Utama & Rincian -->
+                <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-5 grid grid-cols-3 gap-3">
+                    <div>
+                        <div class="text-xs text-slate-400 font-bold uppercase">Skor Total</div>
+                        <div id="res-total-score" class="font-mono-num text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">0</div>
+                    </div>
+                    <div class="border-x border-slate-800">
+                        <div class="text-xs text-slate-400 font-bold uppercase">Skor Maks</div>
+                        <div id="res-max-score" class="font-mono-num text-2xl sm:text-3xl font-extrabold text-slate-200 mt-1">150</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400 font-bold uppercase">Max Combo</div>
+                        <div id="res-max-combo" class="font-mono-num text-2xl sm:text-3xl font-extrabold text-orange-400 mt-1">0x</div>
                     </div>
                 </div>
 
-                <!-- Rincian Per Kategori + Estimasi Passing Grade -->
-                <div class="grid grid-cols-3 gap-3 text-left">
-                    <div class="bg-slate-900/70 border border-slate-800 p-3.5 rounded-2xl">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-rose-400">TWK</span>
-                            <span id="pg-status-twk" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">-</span>
-                        </div>
-                        <div id="res-twk" class="font-mono-num text-xl font-extrabold text-white mt-0.5">0</div>
-                        <div id="pg-target-twk" class="text-[11px] text-slate-400">Ambang: 43%</div>
+                <!-- Radar Passing Grade & Analisis Kecepatan (Khusus Member Pro) -->
+                <div id="pro-analytics-box" class="hidden text-left bg-slate-900/85 border border-emerald-400/40 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">👑 Radar Passing Grade &amp; Kecepatan (Pro)</span>
+                        <span id="res-avg-speed" class="text-xs font-mono-num text-slate-300">Rata-rata: 0 dtk/soal</span>
                     </div>
-                    <div class="bg-slate-900/70 border border-slate-800 p-3.5 rounded-2xl">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-sky-400">TIU</span>
-                            <span id="pg-status-tiu" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">-</span>
-                        </div>
-                        <div id="res-tiu" class="font-mono-num text-xl font-extrabold text-white mt-0.5">0</div>
-                        <div id="pg-target-tiu" class="text-[11px] text-slate-400">Ambang: 46%</div>
-                    </div>
-                    <div class="bg-slate-900/70 border border-slate-800 p-3.5 rounded-2xl">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-emerald-400">TKP</span>
-                            <span id="pg-status-tkp" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">-</span>
-                        </div>
-                        <div id="res-tkp" class="font-mono-num text-xl font-extrabold text-white mt-0.5">0</div>
-                        <div id="pg-target-tkp" class="text-[11px] text-slate-400">Ambang: 74%</div>
-                    </div>
+                    <div id="passing-grade-breakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
                 </div>
 
-                <!-- Statistik Tambahan -->
-                <div class="flex justify-around text-xs sm:text-sm text-slate-300 border-y border-slate-800 py-3">
-                    <div>Max Combo: <b id="res-max-combo" class="text-orange-400">0x</b></div>
-                    <div>Kecepatan Rata-rata: <b id="res-avg-speed" class="text-emerald-300">0 dtk/soal</b></div>
-                    <div>Sisa Waktu: <b id="res-time-left" class="text-sky-300">00:00</b></div>
-                </div>
-
-                <!-- Tombol Aksi Khusus Member Pro: Latihan Soal Salah Sesi Ini -->
-                <div id="result-pro-review-box" class="hidden">
-                    <button onclick="mulaiLatihanSoalSalah()" class="game-btn w-full bg-purple-600 hover:bg-purple-500 text-white font-extrabold py-3 px-4 rounded-2xl text-sm cursor-pointer">
-                        🎯 Ulangi Soal yang Belum Maksimal (<span id="res-wrong-count">0</span> Soal)
-                    </button>
-                </div>
-
-                <!-- Kotak Penawaran Lanjut 120 Soal -->
-                <div id="result-upsell-box" class="hidden bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-emerald-500/20 border border-amber-400/50 rounded-2xl p-4 text-left space-y-3">
-                    <div class="flex items-start gap-3">
-                        <span class="text-2xl">👑</span>
-                        <div>
-                            <h4 class="font-extrabold text-amber-300 text-sm sm:text-base">Buka Paket Pro (120 Soal + Fitur Analisis)!</h4>
-                            <p class="text-xs text-slate-200 mt-1 leading-relaxed">
-                                Dapatkan <b>120 soal penuh</b> di semua mode, <b>5x Lifeline 50:50</b>, <b>Latihan Ulang Soal Salah</b>, <b>Radar Passing Grade</b>, dan <b>Riwayat Try Out</b>!
-                            </p>
-                        </div>
+                <!-- Ajakan Upgrade untuk Pengguna Gratis -->
+                <div id="free-result-upsell" class="text-left bg-amber-500/10 border border-amber-400/40 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center gap-2 text-amber-300 font-extrabold text-sm">
+                        <span>🔒</span> <span>Analisis Passing Grade &amp; Kecepatan Terkunci (Belum Bayar)</span>
                     </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Aktifkan <b>CPNS Arena Pro</b> untuk melihat apakah skor TWK, TIU, dan TKP kamu sudah lolos Passing Grade BKN, sekaligus membuka <b>120 soal penuh</b> &amp; <b>5x Lifeline 50:50</b>!
+                    </p>
                     <button onclick="bukaModalLangganan()" class="game-btn w-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-sm cursor-pointer">
                         🚀 Aktifkan Paket Pro Sekarang
                     </button>
@@ -440,6 +420,23 @@
         </section>
 
     </main>
+
+    <!-- ==================== MODAL PROFIL & LEADERBOARD SUPABASE ==================== -->
+    <div id="modal-profil" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="glass-card rounded-3xl max-w-md w-full p-6 text-white border border-slate-700 space-y-3 animate-pop">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-extrabold">👤 Profil &amp; Leaderboard</h3>
+                <button onclick="tutupModalProfil()" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
+            </div>
+            <input id="nama-user" maxlength="20" placeholder="Nama kamu" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
+            <p id="stat-user" class="text-xs sm:text-sm text-slate-300"></p>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5">
+                <div class="text-xs font-extrabold text-amber-300 uppercase tracking-wider mb-2">🏆 Top 10 Leaderboard (Supabase)</div>
+                <ol id="papan" class="text-sm space-y-1.5 list-decimal pl-5 text-slate-200 max-h-56 overflow-y-auto"></ol>
+            </div>
+            <button id="tutup-profil" onclick="simpanDanTutupProfil()" class="game-btn w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold cursor-pointer">Simpan &amp; Tutup</button>
+        </div>
+    </div>
 
     <!-- ==================== MODAL KONFIRMASI KELUAR ==================== -->
     <div id="modal-exit" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
@@ -478,103 +475,175 @@
     </div>
 
     <!-- ==================== MODAL BERLANGGANAN (BENEFIT PRO LENGKAP) ==================== -->
-    <div id="modal-subscribe" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4 z-50 overflow-y-auto">
-        <div class="glass-card rounded-3xl max-w-xl w-full p-6 sm:p-7 space-y-5 border-2 border-amber-400/60 shadow-2xl my-auto animate-pop">
-            <div class="flex justify-between items-start gap-3">
+    <div id="modal-subscribe" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
+        <div class="glass-card rounded-3xl max-w-lg w-full mx-auto p-5 sm:p-6 space-y-4 border-2 border-amber-400/60 shadow-2xl my-auto animate-pop">
+            <!-- Header Modal -->
+            <div class="flex justify-between items-center gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-2xl font-extrabold shadow-lg">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-xl font-extrabold shadow-lg shrink-0">
                         👑
                     </div>
                     <div>
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">CPNS Arena Pro</span>
-                        <h3 class="text-xl sm:text-2xl font-extrabold text-white">Semua Benefit Berlangganan</h3>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 block">CPNS Arena Pro</span>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-white leading-tight">Semua Benefit Berlangganan</h3>
                     </div>
                 </div>
-                <button onclick="tutupModalLangganan()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm cursor-pointer">✕</button>
+                <button onclick="tutupModalLangganan()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center shrink-0 cursor-pointer">✕</button>
             </div>
 
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Bandingkan fasilitas paket gratis dengan keuntungan lengkap member <b>CPNS Arena Pro</b>:
+                Tingkatkan akun ke <b>CPNS Arena Pro</b> untuk membuka seluruh fitur eksklusif persiapan CAT BKN:
             </p>
 
-            <!-- Daftar 7 Benefit Utama -->
-            <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm max-h-60 overflow-y-auto">
-                <div class="flex items-start gap-2.5 text-slate-200">
-                    <span class="text-emerald-400 font-bold mt-0.5">1.</span>
-                    <span><b>120 Soal Penuh Semua Kategori:</b> Simulasi SKD, Fokus TWK, TIU & TKP terbuka 4x lipat lebih banyak (dari 30 ke 120 soal).</span>
+            <!-- Daftar 7 Benefit Utama (Tertutup Rapi & Simetris) -->
+            <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3.5 sm:p-4 space-y-2 text-xs text-slate-200 max-h-40 overflow-y-auto">
+                <div class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-extrabold shrink-0">1.</span>
+                    <span><b>120 Soal Penuh Semua Kategori:</b> Simulasi SKD, Fokus TWK, TIU &amp; TKP terbuka 4x lipat (dari 30 ke 120 soal).</span>
                 </div>
-                <div class="flex items-start gap-2.5 text-slate-200">
-                    <span class="text-emerald-400 font-bold mt-0.5">2.</span>
-                    <span><b>Bank Latihan Soal Salah (Weakness Drill):</b> Otomatis mengumpulkan soal yang belum poin 5 untuk diulang sampai mahir.</span>
+                <div class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-extrabold shrink-0">2.</span>
+                    <span><b>Mode Marathon 120 Soal Nonstop:</b> Latihan ketahanan fokus jangka panjang layaknya ujian CAT sesungguhnya.</span>
                 </div>
-                <div class="flex items-start gap-2.5 text-slate-200">
-                    <span class="text-emerald-400 font-bold mt-0.5">3.</span>
-                    <span><b>Radar Passing Grade per Subtes:</b> Cek langsung apakah skor TWK, TIU, dan TKP kamu sudah menembus ambang batas BKN.</span>
+                <div class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-extrabold shrink-0">3.</span>
+                    <span><b>Radar Passing Grade per Subtes:</b> Cek langsung kelulusan ambang batas TWK, TIU, dan TKP.</span>
                 </div>
-                <div class="flex items-start gap-2.5 text-slate-200">
-                    <span class="text-emerald-400 font-bold mt-0.5">4.</span>
-                    <span><b>Lifeline 50:50 Ekstra (5x per Sesi):</b> Bantuan eliminasi 2 jawaban lemah meningkat dari 2x menjadi 5x per ujian.</span>
+                <div class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-extrabold shrink-0">4.</span>
+                    <span><b>Lifeline 50:50 Ekstra (5x per Sesi):</b> Bantuan eliminasi 2 jawaban lemah meningkat dari 2x menjadi 5x.</span>
                 </div>
-                <div class="flex items-start gap-2.5 text-slate-200">
-                    <span class="text-emerald-400 font-bold mt-0.5">5.</span>
-                    <span><b>Analisis Kecepatan Jawab:</b> Mengukur rata-rata detik per soal agar manajemen waktu saat CAT BKN lebih presisi.</span>
+                <div class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-extrabold shrink-0">5.</span>
+                    <span><b>Analisis Kecepatan Jawab:</b> Pantau rata-rata detik per soal agar manajemen waktu ujian semakin tajam.</span>
                 </div>
-                <div class="flex items-start gap-2.5 text-slate-200">
-                    <span class="text-emerald-400 font-bold mt-0.5">6.</span>
-                    <span><b>Riwayat Try Out Tanpa Batas:</b> Simpan rekam jejak seluruh sesi latihan untuk memantau kenaikan skor.</span>
+                <div class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-extrabold shrink-0">6.</span>
+                    <span><b>Riwayat Try Out Tanpa Batas:</b> Simpan seluruh catatan skor sesi latihan untuk evaluasi progres.</span>
                 </div>
-                <div class="flex items-start gap-2.5 text-slate-200">
-                    <span class="text-emerald-400 font-bold mt-0.5">7.</span>
-                    <span><b>Lanjut Otomatis dari Soal ke-30:</b> Langsung perpanjang sesi berjalan hingga 120 soal tanpa mengulang dari awal.</span>
+                <div class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-extrabold shrink-0">7.</span>
+                    <span><b>Bebas Banner &amp; Sekali Bayar Selamanya:</b> Cukup aktifkan sekali menggunakan emailmu tanpa biaya bulanan.</span>
                 </div>
             </div>
 
-            <!-- Paket Harga & Tombol Pembayaran Midtrans -->
-            <div class="bg-gradient-to-br from-slate-900 via-blue-950/70 to-slate-900 border-2 border-amber-400/70 rounded-2xl p-4 sm:p-5 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <span id="badge-promo-paket" class="inline-block bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full mb-1">
-                            PAKET PEJUANG NIP • FULL AKSES
-                        </span>
-                        <h4 class="font-extrabold text-white text-base sm:text-lg">Aktifkan Semua Benefit Pro</h4>
+            <!-- Kartu Harga Paket Simetris -->
+            <div class="bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-emerald-500/15 border border-amber-400/50 rounded-2xl p-3.5 text-center space-y-1">
+                <span id="badge-promo-paket" class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                    SEKALI BAYAR • AKTIF SELAMANYA
+                </span>
+                <div id="harga-paket-display" class="flex items-center justify-center gap-2">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-white">Rp 20.000</span>
+                </div>
+                <p class="text-[11px] text-slate-400">Akses instan langsung terbuka setelah pembayaran QRIS terverifikasi</p>
+            </div>
+
+            <!-- Langkah 1: Input Email Wajib + Tombol Utama Bayar Sekarang -->
+            <div id="step-qris-trigger" class="bg-slate-900/95 border border-emerald-400/40 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center justify-center sm:justify-start gap-1.5 flex-wrap">
+                        <span class="px-2 py-0.5 rounded bg-white text-slate-950 font-black text-[10px] tracking-wider">QRIS</span>
+                        <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/40 font-bold text-[10px]">DANA</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold text-[10px]">GoPay</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold text-[10px]">Bank Jago</span>
+                        <span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-400/40 font-bold text-[10px]">ShopeePay</span>
                     </div>
-                    <div class="text-right">
-                        <div id="harga-paket-display" class="flex items-baseline justify-end gap-2">
-                            <span class="text-2xl sm:text-3xl font-extrabold text-amber-300">Rp 20.000</span>
+                    <span id="badge-status-bayar-modal" class="self-center sm:self-auto text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/40">
+                        STATUS: BELUM BAYAR
+                    </span>
+                </div>
+
+                <!-- Kotak Input Email Wajib Sebelum Bayar -->
+                <div class="space-y-1.5 text-left">
+                    <label for="input-email-pro" class="block text-xs font-extrabold text-amber-300">
+                        📧 Masukkan Email Aktif (Wajib sebelum bayar &amp; pulihkan akses):
+                    </label>
+                    <input type="email" id="input-email-pro" placeholder="nama@email.com"
+                        class="w-full bg-slate-950 border-2 border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    <p id="email-error-msg" class="hidden text-[11px] font-bold text-rose-400">
+                        ⚠️ Harap isi alamat email yang valid terlebih dahulu sebelum menampilkan QRIS!
+                    </p>
+                </div>
+
+                <button type="button" id="btn-bayar-sekarang-qris" onclick="tampilkanTampilanQRIS()"
+                    class="game-btn w-full bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 hover:from-amber-300 hover:to-emerald-300 text-slate-950 font-extrabold text-sm sm:text-base py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer">
+                    <span>📲</span>
+                    <span id="label-tombol-bayar-qris">Bayar Sekarang (Rp 20.000)</span>
+                    <span>→</span>
+                </button>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-1.5 pt-2 border-t border-slate-800/80 text-center sm:text-left">
+                    <p class="text-[11px] text-slate-400">
+                        Sudah pernah bayar pakai email di atas?
+                    </p>
+                    <button type="button" onclick="cekStatusPembayaranEmail()" class="text-[11px] font-extrabold text-sky-400 hover:text-sky-300 underline cursor-pointer">
+                        Cek &amp; Pulihkan Akses
+                    </button>
+                </div>
+            </div>
+
+            <!-- Langkah 2: Panel Tampilan QRIS (Muncul saat email diisi & tombol Bayar Sekarang diklik) -->
+            <div id="panel-tampilan-qris" class="hidden bg-slate-900/95 border-2 border-emerald-400/60 rounded-2xl p-3.5 sm:p-4 space-y-3.5 animate-pop">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="px-2.5 py-0.5 rounded-md bg-white text-slate-950 font-black text-[11px] tracking-wider shrink-0">QRIS</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold text-white truncate">Scan QRIS untuk Membayar</div>
+                            <div id="qris-email-terdaftar" class="text-[10px] font-bold text-amber-300 truncate">Email: -</div>
                         </div>
-                        <p class="text-[11px] text-slate-400">Sekali bayar • Akses penuh 120 soal</p>
+                    </div>
+                    <span id="nominal-qris-badge" class="font-mono-num text-xs sm:text-sm font-extrabold text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-lg border border-emerald-400/30 shrink-0">Rp 20.000</span>
+                </div>
+
+                <!-- Kotak Peringatan Status Belum Bayar -->
+                <div id="alert-belum-bayar" class="bg-rose-950/70 border border-rose-500/60 rounded-xl p-3 flex items-start gap-2.5 text-left">
+                    <span class="text-base leading-none mt-0.5 shrink-0">🔒</span>
+                    <div class="text-[11px] text-rose-200 leading-relaxed">
+                        <b class="text-rose-300 block">Status: BELUM BAYAR (Fitur Pro Masih Terkunci)</b>
+                        Silakan pindai dan selesaikan transfer QRIS terlebih dahulu. Fitur Pro otomatis terbuka setelah pembayaran masuk.
                     </div>
                 </div>
 
-                <!-- Pembayaran Otomatis Midtrans Snap -->
-                <div class="bg-slate-900/90 border border-sky-400/40 rounded-xl p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded-md bg-sky-500 text-slate-950 font-extrabold text-[11px]">MIDTRANS</span>
-                            <span class="text-xs font-bold text-white">QRIS, GoPay, OVO, DANA & VA</span>
-                        </div>
-                        <span id="nominal-midtrans-badge" class="font-mono-num text-xs font-extrabold text-emerald-300">Rp 20.000</span>
+                <!-- Badge E-Wallet & Bank yang Didukung -->
+                <div class="flex flex-wrap items-center justify-center gap-1.5">
+                    <span class="px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-300 font-extrabold text-[10px]">💙 DANA</span>
+                    <span class="px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-extrabold text-[10px]">💚 GoPay</span>
+                    <span class="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold text-[10px]">💛 Bank Jago</span>
+                    <span class="px-2 py-1 rounded-lg bg-orange-500/20 border border-orange-400/50 text-orange-300 font-extrabold text-[10px]">🧡 ShopeePay</span>
+                    <span class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-bold text-[10px]">🏦 Semua Bank</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <!-- Kotak Kode QRIS -->
+                    <div class="bg-white p-3 rounded-2xl shadow-lg flex flex-col items-center mx-auto sm:mx-0 shrink-0">
+                        <div class="text-[10px] font-black text-slate-900 tracking-widest mb-1">QRIS NASIONAL</div>
+                        <div id="qris-canvas-container" class="w-36 h-36 flex items-center justify-center"></div>
+                        <span class="text-[9px] font-extrabold text-slate-800 mt-1 tracking-wider">CPNS ARENA • SCAN QR</span>
                     </div>
 
-                    <button type="button" id="btn-bayar-midtrans" onclick="bayarDenganMidtrans()"
-                        class="game-btn w-full bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400 hover:from-sky-300 hover:to-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer">
-                        <span>💳</span>
-                        <span id="label-tombol-midtrans">Bayar Sekarang via Midtrans (Rp 20.000)</span>
-                        <span>→</span>
-                    </button>
-
-                    <p class="text-[11px] text-slate-300 leading-relaxed">
-                        Pembayaran diverifikasi otomatis oleh <b>Midtrans</b>. Setelah QRIS / E-Wallet berhasil dibayar, akses <b>120 Soal & Semua Fitur Pro</b> langsung aktif seketika.
-                    </p>
+                    <div class="space-y-2.5 text-center sm:text-left flex-1 w-full">
+                        <div class="text-xs font-extrabold text-amber-300" id="qris-merchant-label">CPNS ARENA INDONESIA</div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            Buka aplikasi <b>DANA</b>, <b>GoPay</b>, <b>Bank Jago</b>, atau <b>ShopeePay</b>, pilih menu <b>Scan / Bayar QRIS</b>, lalu transfer sesuai nominal.
+                        </p>
+                        <div class="grid grid-cols-1 sm:flex sm:flex-wrap justify-center sm:justify-start gap-2 pt-1">
+                            <button type="button" onclick="unduhGambarQRIS()" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2.5 rounded-xl border border-slate-700 cursor-pointer">
+                                ⬇️ Simpan Gambar QR
+                            </button>
+                            <button type="button" id="btn-konfirmasi-qris" onclick="konfirmasiPembayaranQRIS()" class="game-btn w-full sm:w-auto bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl cursor-pointer">
+                                🔍 Cek Status &amp; Sudah Bayar
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Kode Promo Diskon -->
-            <div class="pt-2 border-t border-slate-800 space-y-2">
+            <div class="pt-3 border-t border-slate-800 space-y-2 text-left">
                 <label class="block text-xs font-bold text-slate-400">Punya Kode Promo Diskon? (Ketik <b class="text-amber-300">CPNSPRO</b> untuk harga Rp 15.000):</label>
                 <div class="flex gap-2">
-                    <input type="text" id="input-voucher" placeholder="Contoh: CPNSPRO" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono-num text-white uppercase focus:outline-none focus:border-amber-400">
-                    <button onclick="klaimVoucher()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+                    <input type="text" id="input-voucher" placeholder="Contoh: CPNSPRO" class="min-w-0 flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono-num text-white uppercase focus:outline-none focus:border-amber-400">
+                    <button onclick="klaimVoucher()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shrink-0 transition cursor-pointer">
                         Gunakan
                     </button>
                 </div>
@@ -582,9 +651,35 @@
             </div>
 
             <!-- Tombol Reset Status -->
-            <div id="pro-manage-footer" class="hidden pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
-                <span class="text-emerald-400 font-bold">✅ Status Langganan Pro Aktif</span>
+            <div id="pro-manage-footer" class="hidden pt-2 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-center sm:text-left">
+                <span id="pro-active-email-label" class="text-emerald-400 font-bold">✅ Status Langganan Pro Aktif</span>
                 <button onclick="nonaktifkanLangganan()" class="text-slate-400 hover:text-rose-400 underline cursor-pointer">Kembali ke Mode Gratis</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL PEMBERITAHUAN BELUM BAYAR ==================== -->
+    <div id="modal-belum-bayar" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="glass-card rounded-3xl max-w-md w-full p-6 text-center space-y-4 border-2 border-rose-500/70 shadow-2xl animate-pop">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/50 flex items-center justify-center text-4xl">
+                🔒
+            </div>
+            <div class="space-y-1.5">
+                <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/40">
+                    Akses Ditolak • Belum Bayar
+                </span>
+                <h3 id="judul-belum-bayar" class="text-xl font-extrabold text-white">Pembayaran QRIS Belum Selesai</h3>
+                <p id="pesan-belum-bayar" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Kamu belum menyelesaikan pembayaran QRIS. Seluruh fitur Pro (120 soal, Bank Soal Salah, Radar Passing Grade, dan Riwayat Tanpa Batas) masih terkunci.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                <button type="button" onclick="tutupModalBelumBayar()" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm cursor-pointer">
+                    Nanti Saja
+                </button>
+                <button type="button" onclick="tutupModalBelumBayar(); bukaModalLangganan();" class="game-btn py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer">
+                    📲 Bayar QRIS Sekarang
+                </button>
             </div>
         </div>
     </div>
@@ -1097,7 +1192,13 @@
         const KUOTA_GRATIS = 30;
         const KUOTA_LANGGANAN = 120;
 
-        let isSubscribed = localStorage.getItem('cpns_arena_pro') === 'true';
+        let emailMemberPro = (localStorage.getItem('cpns_arena_pro_email') || '').trim().toLowerCase();
+        let statusPembayaran = localStorage.getItem('cpns_arena_payment_status') || 'UNPAID'; // UNPAID | PENDING | PAID
+        let orderIdAktif = localStorage.getItem('cpns_arena_order_id') || '';
+        let sudahScanQRIS = false;
+        // Kunci ketat: Pro hanya aktif jika statusPembayaran === 'PAID' dan memiliki email valid
+        let isSubscribed = (statusPembayaran === 'PAID' && emailMemberPro.includes('@'));
+
         let currentMode = 'ALL';
         let soalSesi = [];
         let indexSoal = 0;
@@ -1117,11 +1218,141 @@
         let riwayatTryOut = JSON.parse(localStorage.getItem('cpns_arena_history') || '[]');
 
         // ==================== INISIALISASI ====================
-        window.onload = function () {
+        const SUPABASE_URL = 'https://kvybcfosyhdmydoynpsd.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_MShXdKVEpxqAC4q5zjXdDw_pAyvL96o';
+        const supabaseDb = (typeof supabase !== 'undefined')
+            ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        function ambilNamaPeserta() {
+            try {
+                return JSON.parse(localStorage.getItem('cpns_profil')) || 'Peserta';
+            } catch (e) {
+                return localStorage.getItem('cpns_profil') || 'Peserta';
+            }
+        }
+
+        function perbaruiLabelTombolProfil() {
+            const labelEl = document.getElementById('profil-btn-text');
+            if (labelEl) {
+                labelEl.textContent = `👤 ${ambilNamaPeserta()} • Lihat profil & leaderboard`;
+            }
+        }
+
+        async function kirimSkorKeSupabase(barisSkor) {
+            if (!supabaseDb) return false;
+            try {
+                const { data } = await supabaseDb.auth.getSession();
+                if (!data.session) {
+                    await supabaseDb.auth.signInAnonymously();
+                }
+                const { error } = await supabaseDb.from('skor').insert(barisSkor);
+                if (error) {
+                    console.error('Supabase insert error:', error);
+                    return false;
+                }
+                return true;
+            } catch (err) {
+                console.error('Supabase connection error:', err);
+                return false;
+            }
+        }
+
+        async function bukaModalProfil() {
+            playTone('click');
+            const namaAktif = ambilNamaPeserta();
+            document.getElementById('nama-user').value = namaAktif;
+
+            const papanLocal = JSON.parse(localStorage.getItem('cpns_board') || '[]');
+            const milikLocal = papanLocal.filter(x => x.nama === namaAktif);
+            document.getElementById('stat-user').textContent =
+                `Sesi tercatat: ${milikLocal.length} • Terbaik: ${Math.max(0, ...milikLocal.map(x => x.persen))}%`;
+
+            const papanEl = document.getElementById('papan');
+            const statusPill = document.getElementById('supabase-status-pill');
+            papanEl.innerHTML = `<li class="list-none text-slate-400">Memuat leaderboard dari Supabase...</li>`;
+
+            const modal = document.getElementById('modal-profil');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (supabaseDb) {
+                try {
+                    const { data, error } = await supabaseDb
+                        .from('skor')
+                        .select('nama, persen, kategori')
+                        .order('persen', { ascending: false })
+                        .limit(10);
+
+                    if (!error && data) {
+                        if (statusPill) {
+                            statusPill.textContent = 'Supabase Terhubung';
+                            statusPill.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                        }
+                        if (data.length === 0) {
+                            papanEl.innerHTML = `<li class="list-none text-slate-400">Belum ada skor di leaderboard. Jadilah yang pertama!</li>`;
+                        } else {
+                            papanEl.innerHTML = data.map(row =>
+                                `<li><b>${row.nama || 'Peserta'}</b> — <span class="text-amber-300 font-bold">${row.persen}%</span> <span class="text-xs text-slate-400">(${row.kategori || 'SKD'})</span></li>`
+                            ).join('');
+                        }
+                        return;
+                    }
+                } catch (err) {
+                    console.warn('Gagal mengambil leaderboard Supabase:', err);
+                }
+            }
+
+            if (statusPill) {
+                statusPill.textContent = 'Mode Lokal';
+                statusPill.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+            }
+            const topLocal = [...papanLocal].sort((a, b) => b.persen - a.persen).slice(0, 10);
+            papanEl.innerHTML = topLocal.length
+                ? topLocal.map(x => `<li><b>${x.nama}</b> — <span class="text-amber-300 font-bold">${x.persen}%</span></li>`).join('')
+                : `<li class="list-none text-slate-400">Belum ada skor tercatat.</li>`;
+        }
+
+        function tutupModalProfil() {
+            const modal = document.getElementById('modal-profil');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function simpanDanTutupProfil() {
+            const inputNama = document.getElementById('nama-user').value.trim();
+            if (inputNama) {
+                localStorage.setItem('cpns_profil', JSON.stringify(inputNama));
+                perbaruiLabelTombolProfil();
+            }
+            tutupModalProfil();
+        }
+
+        window.onload = async function () {
             document.getElementById('header-highscore').innerText = highScore;
+            perbaruiLabelTombolProfil();
+            // Sinkronisasi ulang status bayar dari Supabase jika email tersimpan
+            if (emailMemberPro && supabaseDb) {
+                await verifikasiStatusDariDatabase(emailMemberPro, false);
+            }
             perbaruiTampilanStatusLangganan();
             perbaruiInfoBankSalah();
         };
+
+        function bukaModalBelumBayar(judul, pesan) {
+            playTone('wrong');
+            if (judul) document.getElementById('judul-belum-bayar').innerText = judul;
+            if (pesan) document.getElementById('pesan-belum-bayar').innerText = pesan;
+            const modal = document.getElementById('modal-belum-bayar');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function tutupModalBelumBayar() {
+            const modal = document.getElementById('modal-belum-bayar');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
 
         function perbaruiInfoBankSalah() {
             const countEl = document.getElementById('wrong-bank-count');
@@ -1129,27 +1360,60 @@
         }
 
         function perbaruiTampilanStatusLangganan() {
+            isSubscribed = (statusPembayaran === 'PAID' && Boolean(emailMemberPro));
             const proBtn = document.getElementById('btn-pro-status');
             const proIcon = document.getElementById('pro-icon');
             const proLabel = document.getElementById('pro-label');
             const proFooter = document.getElementById('pro-manage-footer');
+            const proEmailLabel = document.getElementById('pro-active-email-label');
+            const badgeModal = document.getElementById('badge-status-bayar-modal');
+
+            // Elemen Bank Soal Salah (Gratis untuk semua peserta)
+            const weakIcon = document.getElementById('weakness-lock-icon');
+            const weakBadge = document.getElementById('weakness-badge-status');
+            const weakDesc = document.getElementById('weakness-desc-text');
+            const btnWeak = document.getElementById('btn-weakness-drill');
+
+            if (weakIcon) weakIcon.innerText = "🎯";
+            if (weakBadge) {
+                weakBadge.innerText = "GRATIS SEMUA PESERTA";
+                weakBadge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+            }
+            if (weakDesc) {
+                weakDesc.innerHTML = `Tersimpan <b id="wrong-bank-count" class="text-amber-300">${bankSoalSalah.length}</b> soal yang belum maksimal untuk diulang gratis kapan saja.`;
+            }
+            if (btnWeak) {
+                btnWeak.innerText = "Latih Ulang Soal Salah →";
+                btnWeak.className = "game-btn bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer";
+            }
 
             if (isSubscribed) {
                 proBtn.className = "flex items-center gap-1.5 bg-gradient-to-r from-emerald-500/25 to-teal-500/25 hover:from-emerald-500/35 hover:to-teal-500/35 border border-emerald-400/60 px-3 py-1.5 rounded-xl text-xs font-extrabold text-emerald-300 transition cursor-pointer";
                 proIcon.innerText = "👑";
                 proLabel.innerText = "Member Pro (120 Soal)";
                 if (proFooter) proFooter.classList.remove('hidden');
+                if (proEmailLabel) {
+                    proEmailLabel.innerText = `✅ Member Pro Aktif (${emailMemberPro})`;
+                }
+                if (badgeModal) {
+                    badgeModal.innerText = "STATUS: LUNAS (PAID)";
+                    badgeModal.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+                }
             } else {
                 proBtn.className = "flex items-center gap-1.5 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 border border-amber-400/50 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-300 transition cursor-pointer";
                 proIcon.innerText = "🔒";
-                proLabel.innerText = "Gratis • Lihat Benefit Pro";
+                proLabel.innerText = "Belum Bayar • Aktifkan Pro";
                 if (proFooter) proFooter.classList.add('hidden');
+                if (badgeModal) {
+                    badgeModal.innerText = "STATUS: BELUM BAYAR";
+                    badgeModal.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/40";
+                }
             }
 
             ['ALL', 'TWK', 'TIU', 'TKP'].forEach(mode => {
                 const el = document.getElementById(`info-quota-${mode}`);
                 if (el) {
-                    el.innerText = isSubscribed ? "120 Soal Penuh (Pro)" : "30 Soal Gratis • 120 Pro";
+                    el.innerText = isSubscribed ? "120 Soal Penuh (Pro)" : "30 Soal Gratis • 120 🔒 Pro";
                 }
             });
         }
@@ -1237,12 +1501,16 @@
         }
 
         function mulaiLatihanSoalSalah() {
-            if (!isSubscribed) {
-                bukaModalLangganan();
-                return;
-            }
             if (bankSoalSalah.length === 0) {
-                alert("Hebat! Belum ada soal salah yang tersimpan. Kerjakan simulasi terlebih dahulu.");
+                const bar = document.getElementById('weakness-drill-bar');
+                if (bar) {
+                    bar.classList.add('animate-shake');
+                    setTimeout(() => bar.classList.remove('animate-shake'), 450);
+                }
+                const countEl = document.getElementById('wrong-bank-count');
+                if (countEl && countEl.parentElement) {
+                    countEl.parentElement.innerHTML = `<span class="text-emerald-300 font-bold">Hebat! Belum ada soal salah tersimpan. Kerjakan simulasi dulu ya!</span>`;
+                }
                 return;
             }
             playTone('click');
@@ -1543,215 +1811,438 @@
             }
         }
 
-        function evaluasiPassingGradeSubtes(kategori, skor, jmlSoal, ambangPersen) {
-            const statusEl = document.getElementById(`pg-status-${kategori.toLowerCase()}`);
-            const targetEl = document.getElementById(`pg-target-${kategori.toLowerCase()}`);
-            if (jmlSoal === 0) {
-                statusEl.innerText = "N/A";
-                statusEl.className = "text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400";
-                targetEl.innerText = "Tidak diujikan";
-                return;
-            }
-            const maks = jmlSoal * 5;
-            const targetSkor = Math.ceil(maks * ambangPersen);
-            targetEl.innerText = `Target PG: ${targetSkor}/${maks}`;
-
-            if (!isSubscribed) {
-                statusEl.innerText = "🔒 PRO";
-                statusEl.className = "text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300";
-                return;
-            }
-
-            if (skor >= targetSkor) {
-                statusEl.innerText = "LOLOS";
-                statusEl.className = "text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300";
-            } else {
-                statusEl.innerText = "KURANG";
-                statusEl.className = "text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300";
-            }
-        }
-
-        function selesaikanGame() {
+        async function selesaikanGame() {
             clearInterval(timerInterval);
             playTone('finish');
-            document.getElementById('quiz-progress-bar').style.width = '100%';
 
             const skorMaksimal = soalSesi.length * 5;
-            const persentase = Math.round((skorTotal / skorMaksimal) * 100);
+            const persenSkor = skorMaksimal > 0 ? Math.round((skorTotal / skorMaksimal) * 100) : 0;
+            const waktuTerpakai = Math.max(1, waktuAwalSesi - Math.max(0, sisaWaktu));
+            const rataRataDetik = (waktuTerpakai / Math.max(1, soalSesi.length)).toFixed(1);
 
             if (skorTotal > highScore) {
                 highScore = skorTotal;
-                localStorage.setItem('cpns_arena_highscore', highScore);
+                localStorage.setItem('cpns_arena_highscore', String(highScore));
                 document.getElementById('header-highscore').innerText = highScore;
             }
 
-            const medalEl = document.getElementById('result-medal');
-            const statusBadge = document.getElementById('result-status-badge');
-            const rankTitle = document.getElementById('result-rank-title');
-            const subtitle = document.getElementById('result-subtitle');
+            document.getElementById('res-total-score').innerText = skorTotal;
+            document.getElementById('res-max-score').innerText = skorMaksimal;
+            document.getElementById('res-max-combo').innerText = `${maxCombo}x`;
+            document.getElementById('res-avg-speed').innerText = `Rata-rata: ${rataRataDetik} dtk/soal`;
 
-            if (persentase >= 80) {
-                medalEl.innerText = "🏆";
-                statusBadge.innerText = "LULUS PASSING GRADE • PERINGKAT ATAS";
-                statusBadge.className = "inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
-                rankTitle.innerText = "Kandidat ASN Terbaik!";
-                subtitle.innerText = "Penguasaan materi TWK, TIU, dan TKP sangat matang. Pertahankan!";
-            } else if (persentase >= 60) {
-                medalEl.innerText = "🎖️";
-                statusBadge.innerText = "MEMENUHI AMBANG BATAS";
-                statusBadge.className = "inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40";
-                rankTitle.innerText = "Pejuang NIP Tangguh!";
-                subtitle.innerText = "Hasil sudah bagus! Tingkatkan ketelitian untuk mengamankan posisi formasi.";
+            const medalEl = document.getElementById('result-medal');
+            const badgeEl = document.getElementById('result-status-badge');
+            const titleEl = document.getElementById('result-rank-title');
+            const subEl = document.getElementById('result-subtitle');
+
+            if (persenSkor >= 75) {
+                medalEl.innerText = '🏆';
+                badgeEl.innerText = `SKOR TINGGI (${persenSkor}%)`;
+                badgeEl.className = 'inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                titleEl.innerText = 'Calon ASN Unggul!';
+                subEl.innerText = 'Performa luar biasa! Kamu sangat siap menghadapi ujian CAT BKN.';
+            } else if (persenSkor >= 50) {
+                medalEl.innerText = '🎖️';
+                badgeEl.innerText = `CUKUP BAIK (${persenSkor}%)`;
+                badgeEl.className = 'inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40';
+                titleEl.innerText = 'Pejuang NIP Tangguh!';
+                subEl.innerText = 'Tingkatkan lagi ketelitian dan kecepatanmu agar menembus peringkat teratas.';
             } else {
-                medalEl.innerText = "📚";
-                statusBadge.innerText = "PERLU LATIHAN TAMBAHAN";
-                statusBadge.className = "inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/40";
-                rankTitle.innerText = "Terus Berlatih, Jangan Menyerah!";
-                subtitle.innerText = "Pelajari kembali pembahasan di setiap soal agar lebih siap saat tes CAT.";
+                medalEl.innerText = '📚';
+                badgeEl.innerText = `PERLU LATIHAN (${persenSkor}%)`;
+                badgeEl.className = 'inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/40';
+                titleEl.innerText = 'Terus Berlatih, Jangan Menyerah!';
+                subEl.innerText = 'Pelajari kembali pembahasan soal agar skor sesi berikutnya melesat.';
             }
 
-            document.getElementById('result-total-score').innerText = skorTotal;
-            document.getElementById('result-max-score').innerText = `/ ${skorMaksimal}`;
-            document.getElementById('res-twk').innerText = skorKategori.TWK;
-            document.getElementById('res-tiu').innerText = skorKategori.TIU;
-            document.getElementById('res-tkp').innerText = skorKategori.TKP;
-            document.getElementById('res-max-combo').innerText = `${maxCombo}x`;
+            // Tampilkan atau kunci analisis Pro
+            const proBox = document.getElementById('pro-analytics-box');
+            const upsellBox = document.getElementById('free-result-upsell');
+            if (isSubscribed) {
+                proBox.classList.remove('hidden');
+                upsellBox.classList.add('hidden');
 
-            // Radar Passing Grade (TWK ~43%, TIU ~46%, TKP ~74%)
-            evaluasiPassingGradeSubtes('TWK', skorKategori.TWK, jumlahSoalKategori.TWK, 0.433);
-            evaluasiPassingGradeSubtes('TIU', skorKategori.TIU, jumlahSoalKategori.TIU, 0.457);
-            evaluasiPassingGradeSubtes('TKP', skorKategori.TKP, jumlahSoalKategori.TKP, 0.738);
+                const pgConfig = [
+                    { key: 'TWK', label: 'TWK (Ambang 43%)', batasPersen: 43 },
+                    { key: 'TIU', label: 'TIU (Ambang 46%)', batasPersen: 46 },
+                    { key: 'TKP', label: 'TKP (Ambang 74%)', batasPersen: 74 }
+                ];
+                document.getElementById('passing-grade-breakdown').innerHTML = pgConfig.map(sub => {
+                    const jml = jumlahSoalKategori[sub.key] || 0;
+                    const skorSub = skorKategori[sub.key] || 0;
+                    const maksSub = jml * 5;
+                    const persenSub = maksSub > 0 ? Math.round((skorSub / maksSub) * 100) : 0;
+                    const lulus = jml === 0 ? true : persenSub >= sub.batasPersen;
+                    return `
+                        <div class="bg-slate-950/80 border ${lulus ? 'border-emerald-500/40' : 'border-rose-500/40'} rounded-xl p-2.5">
+                            <div class="font-bold text-slate-300">${sub.label}</div>
+                            <div class="font-mono-num text-base font-extrabold ${lulus ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">
+                                ${jml > 0 ? `${skorSub}/${maksSub} (${persenSub}%)` : 'Tidak Diujikan'}
+                            </div>
+                            <div class="text-[10px] font-bold ${lulus ? 'text-emerald-300' : 'text-rose-300'}">
+                                ${jml > 0 ? (lulus ? '✅ Lulus Ambang Batas' : '⚠️ Belum Lulus PG') : '—'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                proBox.classList.add('hidden');
+                upsellBox.classList.remove('hidden');
+            }
 
-            // Kecepatan rata-rata jawab per soal
-            const waktuTerpakai = Math.max(1, waktuAwalSesi - Math.max(0, sisaWaktu));
-            const rataDetik = Math.round(waktuTerpakai / soalSesi.length);
-            document.getElementById('res-avg-speed').innerText = isSubscribed ? `${rataDetik} dtk/soal` : `🔒 Pro`;
-
-            const m = Math.floor(Math.max(0, sisaWaktu) / 60);
-            const d = Math.max(0, sisaWaktu) % 60;
-            document.getElementById('res-time-left').innerText = `${String(m).padStart(2, '0')}:${String(d).padStart(2, '0')}`;
-
-            // Simpan ke riwayat try out
-            riwayatTryOut.unshift({
-                tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+            // Simpan ke riwayat lokal (Gratis maks 3 terakhir, Pro tanpa batas)
+            const catatanBaru = {
                 mode: currentMode,
                 skor: skorTotal,
                 maks: skorMaksimal,
                 twk: skorKategori.TWK,
                 tiu: skorKategori.TIU,
-                tkp: skorKategori.TKP
-            });
-            riwayatTryOut = riwayatTryOut.slice(0, isSubscribed ? 50 : 3);
+                tkp: skorKategori.TKP,
+                tanggal: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+            };
+            riwayatTryOut.unshift(catatanBaru);
+            if (!isSubscribed && riwayatTryOut.length > 3) {
+                riwayatTryOut = riwayatTryOut.slice(0, 3);
+            }
             localStorage.setItem('cpns_arena_history', JSON.stringify(riwayatTryOut));
 
-            // Tampilkan tombol latihan soal salah & upsell
-            const proReviewBox = document.getElementById('result-pro-review-box');
-            const upsellBox = document.getElementById('result-upsell-box');
-            if (isSubscribed) {
-                upsellBox.classList.add('hidden');
-                if (bankSoalSalah.length > 0) {
-                    document.getElementById('res-wrong-count').innerText = bankSoalSalah.length;
-                    proReviewBox.classList.remove('hidden');
-                } else {
-                    proReviewBox.classList.add('hidden');
-                }
-            } else {
-                proReviewBox.classList.add('hidden');
-                upsellBox.classList.remove('hidden');
-            }
+            // Simpan ke leaderboard lokal & Supabase
+            const namaPeserta = ambilNamaPeserta();
+            const papanLocal = JSON.parse(localStorage.getItem('cpns_board') || '[]');
+            papanLocal.push({ nama: namaPeserta, persen: persenSkor, kategori: currentMode });
+            localStorage.setItem('cpns_board', JSON.stringify(papanLocal));
+
+            await kirimSkorKeSupabase({
+                nama: namaPeserta,
+                skor: skorTotal,
+                persen: persenSkor,
+                kategori: currentMode
+            });
 
             showScreen('screen-result');
         }
 
-        // ==================== SISTEM LANGGANAN (MIDTRANS SNAP) ====================
-        // Isi MIDTRANS_BACKEND_ENDPOINT dengan URL API backend kamu yang memanggil Midtrans Snap API
-        // Jika dikosongkan (""), tombol akan menjalankan simulasi checkout Midtrans otomatis untuk uji coba
-        const MIDTRANS_BACKEND_ENDPOINT = "";
+        // ==================== SISTEM LANGGANAN (QRIS UNIVERSAL + EMAIL) ====================
+        // Ganti QRIS_STATIC_PAYLOAD dengan string QRIS merchant asli milikmu (dari GoPay Merchant / DANA Bisnis / Bank Jago / Midtrans)
+        const QRIS_STATIC_PAYLOAD = "00020101021126570011ID.CO.QRIS.WWW011893600914300000000002152026000000000010303UMI51440014ID.CO.QRIS.WWW0215ID10202600000010303UMI5204829953033605802ID5919CPNS ARENA INDONESIA6013JAKARTA PUSAT6105101106304A1B2";
+        const QRIS_MERCHANT_NAME = "CPNS ARENA INDONESIA";
         let nominalTagihanAktif = 20000;
         let kodePromoAktif = "";
+
+        function validasiEmailFormat(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function renderQRCodePembayaran() {
+            const container = document.getElementById('qris-canvas-container');
+            if (!container) return;
+            container.innerHTML = "";
+
+            const payloadDinamis = `${QRIS_STATIC_PAYLOAD}|EMAIL:${emailMemberPro || 'GUEST'}|NOMINAL:${nominalTagihanAktif}|PROMO:${kodePromoAktif || 'NORMAL'}`;
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(container, {
+                    text: payloadDinamis,
+                    width: 132,
+                    height: 132,
+                    colorDark: "#0f172a",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else {
+                container.innerHTML = `<div class="text-[11px] text-slate-900 font-extrabold text-center p-2">QRIS<br>Rp ${nominalTagihanAktif.toLocaleString('id-ID')}</div>`;
+            }
+        }
+
+        async function catatTagihanPendingKeSupabase(email, orderId) {
+            if (!supabaseDb) return;
+            try {
+                // Cek dulu apakah email ini sudah berstatus PAID agar tidak tertimpa menjadi PENDING
+                const { data: existing } = await supabaseDb
+                    .from('langganan_pro')
+                    .select('status')
+                    .eq('email', email)
+                    .maybeSingle();
+
+                if (existing && existing.status === 'PAID') {
+                    statusPembayaran = 'PAID';
+                    localStorage.setItem('cpns_arena_payment_status', 'PAID');
+                    return;
+                }
+
+                await supabaseDb.from('langganan_pro').upsert({
+                    order_id: orderId,
+                    email: email,
+                    nama_peserta: ambilNamaPeserta(),
+                    nominal: nominalTagihanAktif,
+                    kode_promo: kodePromoAktif || null,
+                    status: 'PENDING',
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'email' });
+            } catch (err) {
+                console.warn('Gagal mencatat tagihan PENDING ke Supabase:', err);
+            }
+        }
+
+        let qrisPollingInterval = null;
+
+        function hentikanPollingPembayaran() {
+            if (qrisPollingInterval) {
+                clearInterval(qrisPollingInterval);
+                qrisPollingInterval = null;
+            }
+        }
+
+        function dengarkanPembayaranRealtime(email) {
+            if (!supabaseDb || !email) return;
+            hentikanPollingPembayaran();
+
+            // Gunakan HTTP polling berkala (aman di lingkungan tanpa dukungan WebSocket)
+            qrisPollingInterval = setInterval(async () => {
+                if (statusPembayaran === 'PAID') {
+                    hentikanPollingPembayaran();
+                    return;
+                }
+                const lunas = await verifikasiStatusDariDatabase(email, false);
+                if (lunas) {
+                    hentikanPollingPembayaran();
+                    aktifkanLangganan('QRIS Terverifikasi Otomatis');
+                }
+            }, 4000);
+        }
+
+        async function tampilkanTampilanQRIS() {
+            const emailInput = document.getElementById('input-email-pro');
+            const emailError = document.getElementById('email-error-msg');
+            const emailVal = (emailInput ? emailInput.value : '').trim().toLowerCase();
+
+            // Wajib isi email yang valid sebelum menampilkan QRIS
+            if (!validasiEmailFormat(emailVal)) {
+                playTone('wrong');
+                if (emailError) emailError.classList.remove('hidden');
+                if (emailInput) {
+                    emailInput.focus();
+                    emailInput.classList.add('border-rose-500', 'animate-shake');
+                    setTimeout(() => emailInput.classList.remove('animate-shake'), 450);
+                }
+                return;
+            }
+
+            if (emailError) emailError.classList.add('hidden');
+            if (emailInput) emailInput.classList.remove('border-rose-500');
+
+            playTone('click');
+            emailMemberPro = emailVal;
+            localStorage.setItem('cpns_arena_pro_email', emailMemberPro);
+
+            // Cek terlebih dahulu apakah email ini ternyata sudah lunas di Supabase
+            const sudahLunas = await verifikasiStatusDariDatabase(emailMemberPro, false);
+            if (sudahLunas) {
+                aktifkanLangganan('QRIS Terverifikasi');
+                return;
+            }
+
+            // Pastikan status tetap PENDING (terkunci) sampai mutasi PAID masuk dari payment gateway
+            statusPembayaran = 'PENDING';
+            localStorage.setItem('cpns_arena_payment_status', 'PENDING');
+            localStorage.removeItem('cpns_arena_pro');
+            perbaruiTampilanStatusLangganan();
+
+            orderIdAktif = `CPNS-${Date.now()}`;
+            localStorage.setItem('cpns_arena_order_id', orderIdAktif);
+            sudahScanQRIS = true;
+
+            document.getElementById('qris-email-terdaftar').innerText = `Email: ${emailMemberPro}`;
+
+            const triggerBox = document.getElementById('step-qris-trigger');
+            const qrisPanel = document.getElementById('panel-tampilan-qris');
+            if (triggerBox) triggerBox.classList.add('hidden');
+            if (qrisPanel) qrisPanel.classList.remove('hidden');
+
+            renderQRCodePembayaran();
+            await catatTagihanPendingKeSupabase(emailMemberPro, orderIdAktif);
+            dengarkanPembayaranRealtime(emailMemberPro);
+        }
+
+        function unduhGambarQRIS() {
+            playTone('click');
+            renderQRCodePembayaran();
+            const canvas = document.querySelector('#qris-canvas-container canvas');
+            const img = document.querySelector('#qris-canvas-container img');
+            const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+            if (!url) return;
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `QRIS-CPNS-Arena-${nominalTagihanAktif}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
 
         function bukaModalLangganan() {
             playTone('click');
             const feedback = document.getElementById('voucher-feedback');
             feedback.classList.add('hidden');
+            document.getElementById('qris-merchant-label').innerText = QRIS_MERCHANT_NAME;
+
+            const emailInput = document.getElementById('input-email-pro');
+            const emailError = document.getElementById('email-error-msg');
+            if (emailInput && emailMemberPro) {
+                emailInput.value = emailMemberPro;
+            }
+            if (emailError) emailError.classList.add('hidden');
+
+            // Reset tampilan ke langkah input email & tombol "Bayar Sekarang" saat modal baru dibuka
+            sudahScanQRIS = false;
+            const triggerBox = document.getElementById('step-qris-trigger');
+            const qrisPanel = document.getElementById('panel-tampilan-qris');
+            if (triggerBox) triggerBox.classList.remove('hidden');
+            if (qrisPanel) qrisPanel.classList.add('hidden');
+
+            perbaruiTampilanStatusLangganan();
+
             const modal = document.getElementById('modal-subscribe');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
-        async function bayarDenganMidtrans() {
-            playTone('click');
-            const btn = document.getElementById('btn-bayar-midtrans');
-            const feedback = document.getElementById('voucher-feedback');
-            const orderId = `CPNS-${Date.now()}`;
-
-            btn.disabled = true;
-            btn.innerHTML = `<span>⏳</span> <span>Membuat Transaksi Midtrans...</span>`;
-
+        async function verifikasiStatusDariDatabase(email, tampilkanNotifJikaBelum = true) {
+            if (!supabaseDb || !email) return false;
             try {
-                // Jika backend Midtrans sudah terhubung, ambil Snap Token dari server kamu
-                if (MIDTRANS_BACKEND_ENDPOINT) {
-                    const response = await fetch(MIDTRANS_BACKEND_ENDPOINT, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            order_id: orderId,
-                            gross_amount: nominalTagihanAktif,
-                            promo_code: kodePromoAktif || null,
-                            item_name: 'CPNS Arena Pro (120 Soal SKD)'
-                        })
-                    });
-                    const data = await response.json();
-                    if (!data.token) throw new Error('Snap token tidak ditemukan');
+                const { data, error } = await supabaseDb
+                    .from('langganan_pro')
+                    .select('status, email')
+                    .eq('email', email)
+                    .maybeSingle();
 
-                    window.snap.pay(data.token, {
-                        onSuccess: function () {
-                            aktifkanLangganan('Midtrans Snap');
-                        },
-                        onPending: function () {
-                            feedback.innerText = "⏳ Menunggu penyelesaian pembayaran QRIS / Virtual Account di Midtrans...";
-                            feedback.className = "text-xs text-amber-300 font-bold";
-                            feedback.classList.remove('hidden');
-                        },
-                        onError: function () {
-                            feedback.innerText = "❌ Pembayaran Midtrans gagal atau dibatalkan.";
-                            feedback.className = "text-xs text-rose-400 font-bold";
-                            feedback.classList.remove('hidden');
-                        },
-                        onClose: function () {
-                            feedback.innerText = "ℹ️ Jendela pembayaran Midtrans ditutup sebelum selesai.";
-                            feedback.className = "text-xs text-slate-300";
-                            feedback.classList.remove('hidden');
-                        }
-                    });
-                } else {
-                    // Mode Simulasi Checkout Midtrans (saat MIDTRANS_BACKEND_ENDPOINT belum diisi)
-                    feedback.innerText = `💳 Simulasi Midtrans Sandbox (${orderId}) sebesar Rp ${nominalTagihanAktif.toLocaleString('id-ID')} berhasil! Membuka akses Pro...`;
-                    feedback.className = "text-xs text-emerald-400 font-bold";
-                    feedback.classList.remove('hidden');
-                    setTimeout(() => {
-                        aktifkanLangganan('Midtrans Snap (Sandbox)');
-                    }, 900);
+                if (!error && data && data.status === 'PAID') {
+                    statusPembayaran = 'PAID';
+                    emailMemberPro = data.email;
+                    localStorage.setItem('cpns_arena_payment_status', 'PAID');
+                    localStorage.setItem('cpns_arena_pro_email', emailMemberPro);
+                    perbaruiTampilanStatusLangganan();
+                    return true;
                 }
             } catch (err) {
-                console.error("Midtrans error:", err);
-                feedback.innerText = "❌ Gagal terhubung ke endpoint Midtrans. Periksa konfigurasi server & Client Key.";
-                feedback.className = "text-xs text-rose-400 font-bold";
-                feedback.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<span>💳</span> <span id="label-tombol-midtrans">Bayar Sekarang via Midtrans (Rp ${nominalTagihanAktif.toLocaleString('id-ID')})</span> <span>→</span>`;
+                console.warn('Cek status Supabase gagal:', err);
+            }
+            if (tampilkanNotifJikaBelum && statusPembayaran !== 'PAID') {
+                bukaModalBelumBayar(
+                    "Status Pembayaran: Belum Bayar",
+                    `Email ${email} belum tercatat lunas (PAID). Silakan klik "Bayar Sekarang", scan QRIS, lalu konfirmasi pembayaranmu.`
+                );
+            }
+            return false;
+        }
+
+        async function cekStatusPembayaranEmail() {
+            const emailInput = document.getElementById('input-email-pro');
+            const emailError = document.getElementById('email-error-msg');
+            const emailVal = (emailInput ? emailInput.value : '').trim().toLowerCase();
+
+            if (!validasiEmailFormat(emailVal)) {
+                playTone('wrong');
+                if (emailError) emailError.classList.remove('hidden');
+                if (emailInput) emailInput.focus();
+                return;
+            }
+            if (emailError) emailError.classList.add('hidden');
+
+            const lunas = await verifikasiStatusDariDatabase(emailVal, true);
+            if (lunas) {
+                aktifkanLangganan('QRIS Universal (Pulihkan Email)');
             }
         }
 
+        async function konfirmasiPembayaranQRIS() {
+            // 1. Pastikan QRIS sudah ditampilkan dengan email valid
+            if (!sudahScanQRIS || !validasiEmailFormat(emailMemberPro)) {
+                tutupModalLangganan();
+                bukaModalBelumBayar(
+                    "Belum Melakukan Pembayaran QRIS",
+                    "Kamu belum memasukkan email dan menampilkan kode QRIS pembayaran. Silakan isi email lalu klik Bayar Sekarang terlebih dahulu."
+                );
+                return;
+            }
+
+            playTone('click');
+            const btn = document.getElementById('btn-konfirmasi-qris');
+            const feedback = document.getElementById('voucher-feedback');
+            const alertBox = document.getElementById('alert-belum-bayar');
+
+            btn.disabled = true;
+            btn.innerText = "⏳ Mengecek Mutasi QRIS...";
+            feedback.innerText = `🔍 Mengecek status pembayaran QRIS Rp ${nominalTagihanAktif.toLocaleString('id-ID')} untuk ${emailMemberPro} di server...`;
+            feedback.className = "text-xs text-amber-300 font-bold";
+            feedback.classList.remove('hidden');
+
+            // 2. VERIFIKASI KETAT: Jangan pernah mengubah status ke PAID dari sisi browser!
+            // Hanya baca status resmi dari tabel Supabase 'langganan_pro' (yang diubah ke PAID oleh webhook payment gateway)
+            let terverifikasiLunas = false;
+            if (supabaseDb) {
+                try {
+                    const { data, error } = await supabaseDb
+                        .from('langganan_pro')
+                        .select('status')
+                        .eq('email', emailMemberPro)
+                        .maybeSingle();
+
+                    if (!error && data && data.status === 'PAID') {
+                        terverifikasiLunas = true;
+                    }
+                } catch (err) {
+                    console.warn('Gagal memeriksa status pembayaran ke Supabase:', err);
+                }
+            }
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerText = "🔍 Cek Status & Saya Sudah Bayar";
+
+                if (terverifikasiLunas) {
+                    feedback.innerText = "✅ Pembayaran QRIS LUNAS terverifikasi! Semua fitur Pro otomatis terbuka.";
+                    feedback.className = "text-xs text-emerald-400 font-bold";
+                    setTimeout(() => {
+                        aktifkanLangganan('QRIS Terverifikasi');
+                    }, 400);
+                } else {
+                    // Tetap kunci rapat jika belum ada dana masuk / status masih PENDING
+                    statusPembayaran = 'PENDING';
+                    isSubscribed = false;
+                    localStorage.setItem('cpns_arena_payment_status', 'PENDING');
+                    localStorage.removeItem('cpns_arena_pro');
+                    perbaruiTampilanStatusLangganan();
+
+                    playTone('wrong');
+                    feedback.innerText = `❌ Pembayaran untuk ${emailMemberPro} BELUM MASUK (Status: PENDING). Fitur Pro tetap terkunci sampai transfer QRIS berhasil.`;
+                    feedback.className = "text-xs text-rose-400 font-bold";
+
+                    if (alertBox) {
+                        alertBox.classList.add('animate-shake');
+                        setTimeout(() => alertBox.classList.remove('animate-shake'), 450);
+                    }
+
+                    bukaModalBelumBayar(
+                        "Pembayaran Belum Diterima (PENDING)",
+                        `Dana transfer QRIS untuk email ${emailMemberPro} belum masuk ke sistem. Jika belum membayar, silakan selesaikan scan QRIS terlebih dahulu. Fitur Pro tetap terkunci.`
+                    );
+                }
+            }, 650);
+        }
+
         function tutupModalLangganan() {
+            hentikanPollingPembayaran();
             const modal = document.getElementById('modal-subscribe');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
         function aktifkanLangganan(namaPaket) {
+            hentikanPollingPembayaran();
+            statusPembayaran = 'PAID';
             isSubscribed = true;
+            localStorage.setItem('cpns_arena_payment_status', 'PAID');
             localStorage.setItem('cpns_arena_pro', 'true');
             perbaruiTampilanStatusLangganan();
             tutupModalLangganan();
@@ -1827,9 +2318,10 @@
                     </span>
                     <span class="text-2xl sm:text-3xl font-extrabold text-emerald-300">Rp 15.000</span>
                 `;
-                document.getElementById('nominal-midtrans-badge').innerText = "Rp 15.000";
-                document.getElementById('label-tombol-midtrans').innerText = "Bayar Sekarang via Midtrans (Rp 15.000)";
-                feedback.innerText = "✅ Kode promo CPNSPRO aktif! Tagihan Midtrans otomatis berubah menjadi Rp 15.000.";
+                document.getElementById('nominal-qris-badge').innerText = "Rp 15.000";
+                document.getElementById('label-tombol-bayar-qris').innerText = "Bayar Sekarang (Rp 15.000)";
+                renderQRCodePembayaran();
+                feedback.innerText = "✅ Kode promo CPNSPRO aktif! Nominal QRIS otomatis berubah menjadi Rp 15.000.";
                 feedback.className = "text-xs text-emerald-400 font-bold";
                 feedback.classList.remove('hidden');
                 playTone('correct');
@@ -1843,9 +2335,62 @@
 
         function nonaktifkanLangganan() {
             isSubscribed = false;
+            statusPembayaran = 'UNPAID';
             localStorage.removeItem('cpns_arena_pro');
+            localStorage.setItem('cpns_arena_payment_status', 'UNPAID');
             perbaruiTampilanStatusLangganan();
             tutupModalLangganan();
+        }
+
+        // ==================== MODAL RIWAYAT TRY OUT ====================
+        function bukaModalRiwayat() {
+            playTone('click');
+            const container = document.getElementById('history-list-container');
+            const proLock = document.getElementById('history-pro-lock');
+
+            if (riwayatTryOut.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 bg-slate-900/60 rounded-2xl border border-slate-800">
+                        <div class="text-3xl mb-2">📭</div>
+                        <p class="text-sm font-bold text-slate-300">Belum ada riwayat simulasi.</p>
+                        <p class="text-xs text-slate-400 mt-1">Selesaikan 1 sesi latihan untuk mencatat skor pertamamu!</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = riwayatTryOut.map((item, idx) => `
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-400/20 text-amber-300">#${riwayatTryOut.length - idx} • ${item.mode}</span>
+                                <span class="text-[11px] text-slate-400">${item.tanggal}</span>
+                            </div>
+                            <div class="text-xs text-slate-300 mt-1.5">
+                                TWK: <b>${item.twk}</b> • TIU: <b>${item.tiu}</b> • TKP: <b>${item.tkp}</b>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-mono-num text-lg font-extrabold text-emerald-400">${item.skor}</div>
+                            <div class="text-[10px] text-slate-400">dari ${item.maks}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            if (isSubscribed) {
+                proLock.classList.add('hidden');
+            } else {
+                proLock.classList.remove('hidden');
+            }
+
+            const modal = document.getElementById('modal-history');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function tutupModalRiwayat() {
+            const modal = document.getElementById('modal-history');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         // ==================== MODAL KELUAR ====================
@@ -1867,60 +2412,5 @@
             showScreen('screen-menu');
         }
     </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script id="profil-arena">
-(function () {
-    const db = window.supabase ? supabase.createClient('https://kvybcfosyhdmydoynpsd.supabase.co', 'sb_publishable_MShXdKVEpxqAC4q5zjXdDw_pAyvL96o') : null;
-    const el = id => document.getElementById(id);
-    const nama = () => { try { return JSON.parse(localStorage.getItem('cpns_profil')) || 'Peserta'; } catch (e) { return 'Peserta'; } };
-
-    el('screen-menu').insertAdjacentHTML('afterbegin',
-        '<button id="btn-profil" class="w-full glass-card rounded-2xl p-4 text-left font-bold"></button>');
-    document.body.insertAdjacentHTML('beforeend',
-        '<dialog id="dlg-profil" class="w-[92%] max-w-md rounded-3xl p-6 bg-slate-900 text-white border border-slate-700" style="margin:auto">' +
-        '<h3 class="text-xl font-extrabold mb-3">👤 Profil & Leaderboard</h3>' +
-        '<input id="nama-user" maxlength="20" placeholder="Nama kamu" class="w-full mb-3 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700">' +
-        '<ol id="papan" class="text-sm space-y-1 list-decimal pl-5"></ol>' +
-        '<button id="tutup-profil" class="mt-4 w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold">Simpan & Tutup</button></dialog>');
-
-    const label = () => el('btn-profil').textContent = '👤 ' + nama() + ' • Profil & leaderboard';
-    const isi = teks => { const li = document.createElement('li'); li.textContent = teks; return li; };
-
-    el('btn-profil').onclick = async () => {
-        el('nama-user').value = nama();
-        el('papan').replaceChildren(isi('Memuat...'));
-        el('dlg-profil').showModal();
-        if (!db) return el('papan').replaceChildren(isi('Supabase tidak bisa dimuat.'));
-        const { data, error } = await db.from('skor').select('nama, persen, mode').order('persen', { ascending: false }).limit(10);
-        if (error) return el('papan').replaceChildren(isi('Gagal memuat: ' + error.message));
-        el('papan').replaceChildren(...(data.length ? data.map(x => isi(x.nama + ' — ' + x.persen + '% (' + x.mode + ')')) : [isi('Belum ada skor.')]));
-    };
-    el('tutup-profil').onclick = () => {
-        localStorage.setItem('cpns_profil', JSON.stringify(el('nama-user').value.trim() || 'Peserta'));
-        el('dlg-profil').close();
-        label();
-    };
-
-    const selesaiAsli = selesaikanGame;
-    selesaikanGame = async function () {
-        selesaiAsli();
-        if (!db) return;
-        const baris = { nama: nama(), persen: Math.round(skorTotal / (soalSesi.length * 5) * 100), mode: currentMode };
-        const { data } = await db.auth.getSession();
-        if (!data.session) {
-            const masuk = await db.auth.signInAnonymously();
-            if (masuk.error) return console.error(masuk.error);
-        }
-        const { error } = await db.from('skor').insert(baris);
-        if (error) console.error(error);
-    };
-    label();
-
-    // Matikan simulasi bayar yang membuka Pro secara gratis
-    if (typeof MIDTRANS_BACKEND_ENDPOINT !== 'undefined' && !MIDTRANS_BACKEND_ENDPOINT) {
-        bayarDenganMidtrans = () => alert('Pembayaran online belum tersedia.');
-    }
-})();
-</script>
 </body>
 </html>
