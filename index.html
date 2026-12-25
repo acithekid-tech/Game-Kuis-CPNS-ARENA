@@ -24,6 +24,7 @@
             color: #f8fafc;
             min-height: 100vh;
             overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .font-mono-num {
@@ -73,13 +74,13 @@
 </head>
 <body class="flex flex-col justify-between selection:bg-amber-400 selection:text-slate-900">
 
-    <!-- ==================== HEADER GAME ==================== -->
-    <header class="w-full border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 cursor-pointer group" onclick="kembaliKeMenu()">
+    <!-- ==================== HEADER GAME (RESPONSIF SMARTPHONE) ==================== -->
+    <header class="w-full border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer group min-w-0" onclick="kembaliKeMenu()">
                 <!-- Logo Kustom SVG Nuansa CPNS / KORPRI / ASN -->
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 border-2 border-amber-400/80 flex items-center justify-center shadow-lg shadow-amber-500/25 relative overflow-hidden group-hover:scale-105 transition">
-                    <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 border-2 border-amber-400/80 flex items-center justify-center shadow-lg shadow-amber-500/25 relative overflow-hidden group-hover:scale-105 transition shrink-0">
+                    <svg viewBox="0 0 64 64" class="w-8 h-8 sm:w-10 sm:h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="goldGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
                                 <stop offset="0%" stop-color="#FDE68A"/>
@@ -100,24 +101,24 @@
                         <text x="32" y="50" text-anchor="middle" fill="#0F172A" font-size="6.5" font-weight="900" font-family="sans-serif" letter-spacing="0.5">CAT ASN</text>
                     </svg>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white leading-none">
+                        <h1 class="font-extrabold text-base sm:text-xl tracking-tight text-white leading-none truncate">
                             CPNS <span class="text-amber-400">ARENA</span>
                         </h1>
-                        <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-red-600 text-white tracking-wider">BKN CAT</span>
+                        <span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-red-600 text-white tracking-wider shrink-0">BKN CAT</span>
                     </div>
-                    <p class="text-xs text-slate-400 font-medium mt-1">Simulasi Tes SKD • Pejuang NIP</p>
+                    <p class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5 sm:mt-1 truncate">Simulasi Tes SKD • Pejuang NIP</p>
                 </div>
             </div>
 
             <!-- Kontrol Status Pro, Riwayat, Rekor & Suara -->
-            <div class="flex items-center gap-2 sm:gap-2.5">
-                <button id="btn-pro-status" onclick="bukaModalLangganan()" class="flex items-center gap-1.5 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 border border-amber-400/50 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-300 transition cursor-pointer">
+            <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto">
+                <button id="btn-pro-status" onclick="bukaModalLangganan()" class="flex items-center gap-1 sm:gap-1.5 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 border border-amber-400/50 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold text-amber-300 transition cursor-pointer shrink-0">
                     <span id="pro-icon">🔒</span>
-                    <span id="pro-label">Gratis • Lihat Benefit Pro</span>
+                    <span id="pro-label" class="max-w-[115px] sm:max-w-none truncate">Aktifkan Pro</span>
                 </button>
-                <button onclick="bukaModalRiwayat()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-200 transition cursor-pointer" title="Riwayat Try Out">
+                <button onclick="bukaModalRiwayat()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-slate-200 transition cursor-pointer shrink-0" title="Riwayat Try Out">
                     <span>📊</span>
                     <span class="hidden md:inline">Riwayat</span>
                 </button>
@@ -125,7 +126,7 @@
                     <span>🏆 Rekor:</span>
                     <span id="header-highscore" class="font-mono-num text-sm">0</span>
                 </div>
-                <button id="btn-sound" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition cursor-pointer" title="Suara Efek">
+                <button id="btn-sound" onclick="toggleSound()" class="p-1.5 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm transition cursor-pointer shrink-0" title="Suara Efek">
                     🔊
                 </button>
             </div>
@@ -133,20 +134,20 @@
     </header>
 
     <!-- ==================== KONTEN UTAMA ==================== -->
-    <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+    <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8 flex flex-col justify-center">
 
         <!-- LAYAR 1: MENU UTAMA & PILIH KATEGORI -->
-        <section id="screen-menu" class="animate-pop space-y-6">
+        <section id="screen-menu" class="animate-pop space-y-5 sm:space-y-6">
             <!-- Tombol Profil & Leaderboard Supabase -->
-            <button id="btn-profil" onclick="bukaModalProfil()" class="w-full glass-card hover:border-amber-400/60 rounded-2xl p-4 text-left font-bold flex items-center justify-between transition cursor-pointer">
-                <span id="profil-btn-text">👤 Peserta • Lihat profil &amp; leaderboard</span>
-                <span id="supabase-status-pill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">Supabase Aktif</span>
+            <button id="btn-profil" onclick="bukaModalProfil()" class="w-full glass-card hover:border-amber-400/60 rounded-2xl p-3.5 sm:p-4 text-left font-bold flex items-center justify-between gap-2 transition cursor-pointer">
+                <span id="profil-btn-text" class="text-xs sm:text-sm truncate">👤 Peserta • Lihat profil &amp; leaderboard</span>
+                <span id="supabase-status-pill" class="text-[10px] sm:text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shrink-0">Supabase Aktif</span>
             </button>
 
-            <div class="text-center max-w-2xl mx-auto space-y-3">
+            <div class="text-center max-w-2xl mx-auto space-y-2.5 sm:space-y-3 px-1">
                 <div class="flex justify-center mb-1">
-                    <div class="w-20 h-20 rounded-3xl bg-gradient-to-b from-blue-900/90 to-slate-900 border-2 border-amber-400/80 shadow-xl shadow-amber-500/20 flex items-center justify-center animate-float">
-                        <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-blue-900/90 to-slate-900 border-2 border-amber-400/80 shadow-xl shadow-amber-500/20 flex items-center justify-center animate-float">
+                        <svg viewBox="0 0 64 64" class="w-12 h-12 sm:w-16 sm:h-16" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M32 4L56 14V31C56 46.5 45.5 56.5 32 60C18.5 56.5 8 46.5 8 31V14L32 4Z" fill="#1E3A8A" stroke="#FBBF24" stroke-width="2.5"/>
                             <path d="M13 16.5L32 9L51 16.5V20L32 12.5L13 20V16.5Z" fill="#DC2626"/>
                             <path d="M13 20L32 12.5L51 20V23L32 15.5L13 23V20Z" fill="#FFFFFF"/>
@@ -157,13 +158,13 @@
                         </svg>
                     </div>
                 </div>
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-bold">
+                <div class="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] sm:text-sm font-bold">
                     <span>🇮🇩</span> <span>Persiapan Seleksi Kompetensi Dasar (SKD)</span>
                 </div>
-                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                <h2 class="text-2xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
                     Taklukkan Soal <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-400 to-emerald-400">CAT CPNS</span> Sekarang!
                 </h2>
-                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                <p class="text-slate-300 text-xs sm:text-base leading-relaxed">
                     Uji kecepatan dan ketepatanmu menjawab soal <b>TWK</b>, <b>TIU</b>, dan <b>TKP</b>. Dapatkan <b>30 soal gratis</b> di setiap kategori atau aktifkan <b>CPNS Arena Pro</b> untuk <b>120 soal</b> + fitur analisis lengkap!
                 </p>
             </div>
@@ -266,76 +267,76 @@
                     <span><b>3x Combo</b> = Bonus +10 Detik!</span>
                 </div>
             </div>
-        </section>
-
-        <!-- LAYAR 2: ARENA KUIS / PERTANDINGAN -->
-        <section id="screen-quiz" class="hidden space-y-4">
+        <!-- LAYAR 2: ARENA KUIS / PERTANDINGAN (RESPONSIF SMARTPHONE) -->
+        <section id="screen-quiz" class="hidden space-y-3 sm:space-y-4">
             <!-- Bar Status Atas -->
-            <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <button onclick="konfirmasiKeluar()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer" title="Keluar Sesi">
-                        ✕
-                    </button>
-                    <span id="badge-kategori" class="px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-amber-400 text-slate-950">
-                        TWK
-                    </span>
-                    <div class="text-sm sm:text-base font-bold text-slate-200">
-                        Soal <span id="soal-current" class="text-white font-extrabold">1</span>/<span id="soal-total">30</span>
+            <div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+                <div class="flex items-center justify-between sm:justify-start gap-2.5">
+                    <div class="flex items-center gap-2">
+                        <button onclick="konfirmasiKeluar()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center justify-center cursor-pointer" title="Keluar Sesi">
+                            ✕
+                        </button>
+                        <span id="badge-kategori" class="px-2.5 sm:px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-amber-400 text-slate-950">
+                            TWK
+                        </span>
+                        <div class="text-xs sm:text-base font-bold text-slate-200">
+                            Soal <span id="soal-current" class="text-white font-extrabold">1</span>/<span id="soal-total">30</span>
+                        </div>
+                    </div>
+
+                    <div id="combo-badge" class="hidden items-center gap-1 bg-orange-500/20 border border-orange-400/50 text-orange-300 px-2 py-1 rounded-xl text-[11px] font-extrabold animate-bounce">
+                        <span>🔥</span> <span id="combo-count">2x</span>
                     </div>
                 </div>
 
-                <!-- Indikator Combo, Lifeline 50:50, Skor & Timer -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <div id="combo-badge" class="hidden items-center gap-1 bg-orange-500/20 border border-orange-400/50 text-orange-300 px-2.5 py-1 rounded-xl text-xs font-extrabold animate-bounce">
-                        <span>🔥</span> <span id="combo-count">2x</span>
-                    </div>
-
-                    <button id="btn-lifeline-5050" onclick="gunakan5050()" class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 transition cursor-pointer" title="Hapus 2 opsi jawaban terlemah">
+                <!-- Indikator Lifeline 50:50, Skor & Timer (Grid 3 kolom rapi di HP) -->
+                <div class="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-3">
+                    <button id="btn-lifeline-5050" onclick="gunakan5050()" class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 transition cursor-pointer" title="Hapus 2 opsi jawaban terlemah">
                         <span>✂️ 50:50</span>
-                        <span class="bg-indigo-950 px-1.5 py-0.5 rounded text-[11px]" id="count-5050">2</span>
+                        <span class="bg-indigo-950 px-1.5 py-0.5 rounded text-[10px]" id="count-5050">2</span>
                     </button>
 
-                    <div class="bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-2">
-                        <span class="text-xs text-slate-400 font-bold">SKOR:</span>
-                        <span id="quiz-score" class="font-mono-num text-base sm:text-lg font-extrabold text-emerald-400">0</span>
+                    <div class="bg-slate-900/90 border border-slate-700 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center justify-center gap-1.5">
+                        <span class="text-[11px] sm:text-xs text-slate-400 font-bold">SKOR:</span>
+                        <span id="quiz-score" class="font-mono-num text-sm sm:text-lg font-extrabold text-emerald-400">0</span>
                     </div>
 
-                    <div id="timer-box" class="bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                        <span>⏱️</span>
-                        <span id="quiz-timer" class="font-mono-num text-base sm:text-lg font-extrabold text-amber-300">25:00</span>
+                    <div id="timer-box" class="bg-slate-900/90 border border-slate-700 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center justify-center gap-1">
+                        <span class="text-xs sm:text-sm">⏱️</span>
+                        <span id="quiz-timer" class="font-mono-num text-sm sm:text-lg font-extrabold text-amber-300">25:00</span>
                     </div>
                 </div>
             </div>
 
             <!-- Progress Bar -->
-            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div class="w-full h-2 sm:h-2.5 bg-slate-800 rounded-full overflow-hidden">
                 <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width: 10%"></div>
             </div>
 
             <!-- Kartu Pertanyaan -->
-            <div id="question-card" class="glass-card rounded-3xl p-5 sm:p-7 shadow-xl space-y-5">
-                <div class="space-y-2">
-                    <span id="sub-topik-label" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pilar Negara • Pancasila</span>
-                    <h3 id="question-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
+            <div id="question-card" class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-xl space-y-4 sm:space-y-5">
+                <div class="space-y-1.5 sm:space-y-2">
+                    <span id="sub-topik-label" class="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Pilar Negara • Pancasila</span>
+                    <h3 id="question-text" class="text-base sm:text-xl font-bold text-white leading-relaxed">
                         Memuat pertanyaan...
                     </h3>
                 </div>
 
                 <!-- Pilihan Jawaban (A - E) -->
-                <div id="options-container" class="space-y-3"></div>
+                <div id="options-container" class="space-y-2.5 sm:space-y-3"></div>
 
                 <!-- Kotak Pembahasan Instan -->
-                <div id="explanation-box" class="hidden rounded-2xl p-4 sm:p-5 border transition-all space-y-3">
+                <div id="explanation-box" class="hidden rounded-2xl p-3.5 sm:p-5 border transition-all space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span id="exp-icon" class="text-2xl">💡</span>
-                            <h4 id="exp-title" class="font-extrabold text-base sm:text-lg">Pembahasan Jawaban</h4>
+                            <span id="exp-icon" class="text-xl sm:text-2xl">💡</span>
+                            <h4 id="exp-title" class="font-extrabold text-sm sm:text-lg">Pembahasan Jawaban</h4>
                         </div>
-                        <span id="exp-points-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold">+5 Poin</span>
+                        <span id="exp-points-badge" class="px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-extrabold shrink-0">+5 Poin</span>
                     </div>
-                    <p id="exp-text" class="text-sm text-slate-200 leading-relaxed"></p>
-                    <div class="pt-2 flex justify-end">
-                        <button id="btn-next-question" onclick="soalBerikutnya()" class="game-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm sm:text-base px-6 py-3 rounded-xl flex items-center gap-2 cursor-pointer">
+                    <p id="exp-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+                    <div class="pt-1 flex justify-end">
+                        <button id="btn-next-question" onclick="soalBerikutnya()" class="game-btn w-full sm:w-auto justify-center bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm sm:text-base px-6 py-3 rounded-xl flex items-center gap-2 cursor-pointer">
                             <span>Soal Berikutnya</span> <span>→</span>
                         </button>
                     </div>
@@ -476,18 +477,18 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL BERLANGGANAN (BENEFIT PRO LENGKAP) ==================== -->
-    <div id="modal-subscribe" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
-        <div class="glass-card rounded-3xl max-w-lg w-full mx-auto p-5 sm:p-6 space-y-4 border-2 border-amber-400/60 shadow-2xl my-auto animate-pop">
+    <!-- ==================== MODAL BERLANGGANAN (RESPONSIF SMARTPHONE & IPHONE) ==================== -->
+    <div id="modal-subscribe" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md hidden items-start sm:items-center justify-center p-2.5 sm:p-4 z-50 overflow-y-auto">
+        <div class="glass-card rounded-2xl sm:rounded-3xl max-w-lg w-full mx-auto p-4 sm:p-6 space-y-3.5 sm:space-y-4 border-2 border-amber-400/60 shadow-2xl my-2 sm:my-auto animate-pop">
             <!-- Header Modal -->
-            <div class="flex justify-between items-center gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-xl font-extrabold shadow-lg shrink-0">
+            <div class="flex justify-between items-center gap-2.5">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-lg sm:text-xl font-extrabold shadow-lg shrink-0">
                         👑
                     </div>
-                    <div>
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 block">CPNS Arena Pro</span>
-                        <h3 class="text-lg sm:text-xl font-extrabold text-white leading-tight">Semua Benefit Berlangganan</h3>
+                    <div class="min-w-0">
+                        <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-400 block">CPNS Arena Pro</span>
+                        <h3 class="text-base sm:text-xl font-extrabold text-white leading-tight truncate">Semua Benefit Berlangganan</h3>
                     </div>
                 </div>
                 <button onclick="tutupModalLangganan()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center shrink-0 cursor-pointer">✕</button>
@@ -555,13 +556,13 @@
                     </span>
                 </div>
 
-                <!-- Kotak Input Email Wajib Sebelum Bayar -->
+            <!-- Kotak Input Email Wajib Sebelum Bayar (text-base mencegah auto-zoom di iPhone Safari) -->
                 <div class="space-y-1.5 text-left">
                     <label for="input-email-pro" class="block text-xs font-extrabold text-amber-300">
                         📧 Masukkan Email Aktif (Wajib sebelum bayar &amp; pulihkan akses):
                     </label>
                     <input type="email" id="input-email-pro" placeholder="nama@email.com"
-                        class="w-full bg-slate-950 border-2 border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                        class="w-full bg-slate-950 border-2 border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white focus:outline-none">
                     <p id="email-error-msg" class="hidden text-[11px] font-bold text-rose-400">
                         ⚠️ Harap isi alamat email yang valid terlebih dahulu sebelum menampilkan QRIS!
                     </p>
@@ -606,25 +607,18 @@
                     </div>
                 </div>
 
-                <!-- Peringatan Jika Foto/Kode QRIS Asli Belum Dipasang -->
+                <!-- Peringatan Jika Foto/Kode QRIS Asli Belum Dipasang (Khusus Mode Admin) -->
                 <div id="qris-setup-warning" class="hidden bg-amber-950/80 border border-amber-400/70 rounded-xl p-3 space-y-2.5 text-left">
                     <div class="text-[11px] font-extrabold text-amber-300">
-                        📸 Pilih Foto Kartu QRIS Aslimu (Otomatis Ekstrak Kode HD)
+                        🔧 Mode Admin: Perbarui Foto Kartu QRIS
                     </div>
                     <p class="text-[10px] text-amber-100 leading-relaxed">
-                        Pilih foto kartu QRIS <b>cpnsarenagame, Konter</b> (`IMG_9521.jpeg`) dari galeri. Sistem akan otomatis membaca kode asli di dalamnya dan mencetak QR tajam beresolusi tinggi:
+                        Pilih foto kartu QRIS <b>cpnsarenagame, Konter</b> dari galeri untuk memperbarui kode QRIS global di Supabase:
                     </p>
                     <label class="game-btn w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer">
-                        <span>🖼️ Pilih Foto QRIS dari Galeri</span>
+                        <span>🖼️ Ganti Foto QRIS (Admin)</span>
                         <input type="file" id="input-file-qris-asli" accept="image/*" onchange="handleUploadFotoQRIS(event)" class="hidden">
                     </label>
-                    <div id="qris-extracted-box" class="hidden pt-2 border-t border-amber-500/30 space-y-1.5">
-                        <div class="text-[10px] font-bold text-emerald-300">✅ Kode QRIS Asli Berhasil Diekstrak! (Salin &amp; kirim kode ini di chat agar terpasang permanen untuk semua user):</div>
-                        <div class="flex gap-1.5">
-                            <input type="text" id="output-qris-raw-code" readonly class="flex-1 bg-slate-950 border border-emerald-500/50 rounded-lg px-2 py-1 text-[10px] font-mono-num text-emerald-300">
-                            <button type="button" onclick="salinKodeQRISAsli()" class="bg-emerald-400 text-slate-950 font-extrabold text-[10px] px-2.5 py-1 rounded-lg cursor-pointer">Salin</button>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Badge E-Wallet & Bank yang Didukung -->
@@ -637,18 +631,18 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-center gap-4">
-                    <!-- Kotak Kode QRIS -->
+                    <!-- Kotak Kode QRIS (Langsung Tampil Siap Scan untuk Semua User) -->
                     <div class="bg-white p-3.5 rounded-2xl shadow-lg flex flex-col items-center mx-auto sm:mx-0 shrink-0">
                         <div class="text-[10px] font-black text-slate-900 tracking-widest mb-0.5">QRIS NASIONAL</div>
                         <div class="text-[8px] font-bold text-slate-600 mb-1.5">NMID: ID1026673540658</div>
-                        <div id="qris-canvas-container" class="w-44 h-44 flex items-center justify-center overflow-hidden rounded-xl bg-white p-1"></div>
+                        <div id="qris-canvas-container" class="w-44 h-44 flex items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 border border-slate-200"></div>
                         <span class="text-[9px] font-extrabold text-slate-800 mt-1.5 tracking-wider">SATU QRIS UNTUK SEMUA</span>
                     </div>
 
                     <div class="space-y-2.5 text-center sm:text-left flex-1 w-full">
                         <div>
                             <div class="text-xs font-extrabold text-amber-300" id="qris-merchant-label">cpnsarenagame, Konter</div>
-                            <div class="text-[10px] font-mono-num text-slate-400">NMID: ID1026673540658 • A01</div>
+                            <div onclick="klikRahasiaAdminQRIS()" class="text-[10px] font-mono-num text-slate-400 select-none cursor-pointer" title="Info Merchant">NMID: ID1026673540658 • A01</div>
                         </div>
                         <p class="text-[11px] text-slate-300 leading-relaxed">
                             Buka aplikasi <b>DANA</b>, <b>GoPay</b>, <b>Bank Jago</b>, atau <b>ShopeePay</b>, pilih menu <b>Scan / Bayar QRIS</b>, lalu masukkan nominal <b id="qris-instruksi-nominal" class="text-emerald-300">Rp 20.000</b>.
@@ -656,9 +650,6 @@
                         <div class="grid grid-cols-1 sm:flex sm:flex-wrap justify-center sm:justify-start gap-2 pt-1">
                             <button type="button" onclick="unduhGambarQRIS()" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2.5 rounded-xl border border-slate-700 cursor-pointer">
                                 ⬇️ Simpan Gambar QR
-                            </button>
-                            <button type="button" onclick="togglePengaturanQRISAsli()" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-3 py-2.5 rounded-xl border border-amber-400/40 cursor-pointer">
-                                🖼️ Upload / Ganti Foto QRIS
                             </button>
                             <button type="button" id="btn-konfirmasi-qris" onclick="konfirmasiPembayaranQRIS()" class="game-btn w-full sm:w-auto bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl cursor-pointer">
                                 🔍 Cek Status &amp; Sudah Bayar
@@ -668,11 +659,11 @@
                 </div>
             </div>
 
-            <!-- Kode Promo Diskon -->
+            <!-- Kode Promo Diskon (text-base agar tidak auto-zoom di layar iPhone) -->
             <div class="pt-3 border-t border-slate-800 space-y-2 text-left">
                 <label class="block text-xs font-bold text-slate-400">Punya Kode Promo Diskon? (Ketik <b class="text-amber-300">CPNSPRO</b> untuk harga Rp 15.000):</label>
                 <div class="flex gap-2">
-                    <input type="text" id="input-voucher" placeholder="Contoh: CPNSPRO" class="min-w-0 flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono-num text-white uppercase focus:outline-none focus:border-amber-400">
+                    <input type="text" id="input-voucher" placeholder="Contoh: CPNSPRO" class="min-w-0 flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono-num text-white uppercase focus:outline-none focus:border-amber-400">
                     <button onclick="klaimVoucher()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shrink-0 transition cursor-pointer">
                         Gunakan
                     </button>
@@ -1361,6 +1352,8 @@
         window.onload = async function () {
             document.getElementById('header-highscore').innerText = highScore;
             perbaruiLabelTombolProfil();
+            // Ambil kode QRIS global dari Supabase agar semua user langsung siap scan
+            await muatQRISGlobalDariSupabase();
             // Sinkronisasi ulang status bayar dari Supabase jika email tersimpan
             if (emailMemberPro && supabaseDb) {
                 await verifikasiStatusDariDatabase(emailMemberPro, false);
@@ -1954,50 +1947,115 @@
         }
 
         // ==================== SISTEM LANGGANAN (QRIS UNIVERSAL + EMAIL) ====================
-        // Data Merchant QRIS Resmi: cpnsarenagame, Konter (NMID: ID1026673540658)
+        // Data Merchant QRIS Resmi: cpnsarenagame, Konter (NMID: ID1026673540658 • DANA 93600915 • Purwakarta 41118)
+        function hitungCRC16QRIS(str) {
+            let crc = 0xFFFF;
+            for (let i = 0; i < str.length; i++) {
+                crc ^= (str.charCodeAt(i) << 8);
+                for (let j = 0; j < 8; j++) {
+                    crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+                    crc &= 0xFFFF;
+                }
+            }
+            return crc.toString(16).toUpperCase().padStart(4, '0');
+        }
+
+        function buatPayloadQRISPermanen() {
+            const raw = "00020101021126570011ID.DANA.WWW011893600915300000000102090000000010303UMI51440014ID.CO.QRIS.WWW0215ID10266735406580303UMI5204599953033605802ID5920cpnsarenagame, Konter6010Purwakarta61054111862070703A016304";
+            return raw + hitungCRC16QRIS(raw);
+        }
+
+        const DEFAULT_QRIS_PAYLOAD = buatPayloadQRISPermanen();
         const QRIS_MERCHANT_NAME = "cpnsarenagame, Konter";
         const QRIS_NMID = "ID1026673540658";
-        let qrisPayloadAsliTersimpan = localStorage.getItem('cpns_arena_qris_raw_payload') || '';
+        let qrisPayloadAsliTersimpan = localStorage.getItem('cpns_arena_qris_raw_payload') || DEFAULT_QRIS_PAYLOAD;
         let qrisFotoDataUrlTersimpan = localStorage.getItem('cpns_arena_qris_image_data') || '';
         let nominalTagihanAktif = 20000;
         let kodePromoAktif = "";
+        let hitunganKlikAdmin = 0;
 
-        function ekstrakKodeQRDariCanvas(img) {
-            if (typeof jsQR === 'undefined') return null;
-            // Coba baca dengan beberapa skala ukuran agar QR di dalam poster penuh tetap terbaca akurat
-            const skalaList = [1000, 1400, 700, img.width];
-            for (const targetLebar of skalaList) {
-                const scale = targetLebar / img.width;
-                const w = Math.round(img.width * scale);
-                const h = Math.round(img.height * scale);
-                if (w <= 0 || h <= 0) continue;
-
-                const canvas = document.createElement('canvas');
-                canvas.width = w;
-                canvas.height = h;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, w, h);
-
-                const imageData = ctx.getImageData(0, 0, w, h);
-                const code = jsQR(imageData.data, w, h, { inversionAttempts: 'attemptBoth' });
-                if (code && code.data && code.data.startsWith('000201')) {
-                    return code.data.trim();
+        function hitungCRC16QRIS(str) {
+            let crc = 0xFFFF;
+            for (let i = 0; i < str.length; i++) {
+                crc ^= (str.charCodeAt(i) << 8);
+                for (let j = 0; j < 8; j++) {
+                    crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+                    crc &= 0xFFFF;
                 }
             }
-            return null;
+            return crc.toString(16).toUpperCase().padStart(4, '0');
         }
 
-        function salinKodeQRISAsli() {
-            const inputEl = document.getElementById('output-qris-raw-code');
-            if (!inputEl || !inputEl.value) return;
-            inputEl.select();
-            document.execCommand('copy');
-            playTone('correct');
-            const btn = event && event.target;
-            if (btn) {
-                const oldText = btn.innerText;
-                btn.innerText = "Tersalin!";
-                setTimeout(() => { btn.innerText = oldText; }, 1500);
+        function buatFallbackQRISDisplay() {
+            const raw = "00020101021126570011ID.DANA.WWW011893600915300000000102090000000010303UMI51440014ID.CO.QRIS.WWW0215ID10266735406580303UMI5204599953033605802ID5920cpnsarenagame, Konter6010Purwakarta61054111862070703A016304";
+            return raw + hitungCRC16QRIS(raw);
+        }
+
+        function klikRahasiaAdminQRIS() {
+            hitunganKlikAdmin++;
+            if (hitunganKlikAdmin >= 3) {
+                hitunganKlikAdmin = 0;
+                togglePengaturanQRISAsli();
+            }
+        }
+
+        async function catatTagihanPendingKeSupabase(email, orderId) {
+            if (!supabaseDb || !email) return;
+            try {
+                await supabaseDb.from('langganan_pro').upsert({
+                    order_id: orderId,
+                    email: email,
+                    nama_peserta: ambilNamaPeserta(),
+                    nominal: nominalTagihanAktif,
+                    kode_promo: kodePromoAktif || null,
+                    status: 'PENDING',
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'email' });
+            } catch (err) {
+                console.warn('Gagal mencatat tagihan PENDING ke Supabase:', err);
+            }
+        }
+
+        async function muatQRISGlobalDariSupabase() {
+            if (!supabaseDb) return;
+            try {
+                const { data, error } = await supabaseDb
+                    .from('langganan_pro')
+                    .select('kode_promo')
+                    .eq('email', 'CONFIG_QRIS_MASTER@cpnsarena.id')
+                    .maybeSingle();
+
+                if (!error && data && data.kode_promo) {
+                    const val = data.kode_promo.trim();
+                    if (val.startsWith('000201')) {
+                        qrisPayloadAsliTersimpan = val;
+                        localStorage.setItem('cpns_arena_qris_raw_payload', qrisPayloadAsliTersimpan);
+                    } else if (val.startsWith('data:image/')) {
+                        qrisFotoDataUrlTersimpan = val;
+                        try {
+                            localStorage.setItem('cpns_arena_qris_image_data', qrisFotoDataUrlTersimpan);
+                        } catch (e) {}
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal memuat QRIS global:', err);
+            }
+        }
+
+        async function simpanQRISGlobalKeSupabase(nilaiQRIS) {
+            if (!supabaseDb || !nilaiQRIS) return;
+            try {
+                await supabaseDb.from('langganan_pro').upsert({
+                    order_id: 'MASTER-QRIS-CONFIG',
+                    email: 'CONFIG_QRIS_MASTER@cpnsarena.id',
+                    nama_peserta: 'ADMIN_QRIS',
+                    nominal: 0,
+                    kode_promo: nilaiQRIS,
+                    status: 'CONFIG',
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'email' });
+            } catch (err) {
+                console.warn('Gagal menyimpan QRIS global ke Supabase:', err);
             }
         }
 
@@ -2008,13 +2066,14 @@
             const reader = new FileReader();
             reader.onload = function (e) {
                 const img = new Image();
-                img.onload = function () {
+                img.onload = async function () {
                     // 1. Ekstrak string QRIS EMVCo asli (000201...) menggunakan jsQR
                     const kodeAsli = ekstrakKodeQRDariCanvas(img);
 
                     if (kodeAsli) {
                         qrisPayloadAsliTersimpan = kodeAsli;
                         localStorage.setItem('cpns_arena_qris_raw_payload', kodeAsli);
+                        await simpanQRISGlobalKeSupabase(kodeAsli);
 
                         const extractedBox = document.getElementById('qris-extracted-box');
                         const outputRaw = document.getElementById('output-qris-raw-code');
@@ -2023,21 +2082,23 @@
                             extractedBox.classList.remove('hidden');
                         }
                     } else {
-                        // Fallback: crop bagian tengah kotak QR dari poster agar tajam dan tidak buram
+                        // 2. Crop presisi bagian kotak QR dari poster IMG_9521.jpeg (tajam & simpan ke Supabase)
                         const canvas = document.createElement('canvas');
-                        const size = 600;
+                        const size = 512;
                         canvas.width = size;
                         canvas.height = size;
                         const ctx = canvas.getContext('2d');
-                        const cropW = img.width * 0.54;
-                        const cropH = img.width * 0.54;
+                        ctx.imageSmoothingEnabled = false;
+                        const cropW = img.width * 0.56;
+                        const cropH = img.width * 0.56;
                         const sx = (img.width - cropW) / 2;
-                        const sy = img.height * 0.27;
+                        const sy = img.height * 0.265;
                         ctx.drawImage(img, sx, sy, cropW, cropH, 0, 0, size, size);
                         qrisFotoDataUrlTersimpan = canvas.toDataURL('image/png');
                         try {
                             localStorage.setItem('cpns_arena_qris_image_data', qrisFotoDataUrlTersimpan);
                         } catch (err) {}
+                        await simpanQRISGlobalKeSupabase(qrisFotoDataUrlTersimpan);
                     }
 
                     renderQRCodePembayaran();
@@ -2059,71 +2120,59 @@
             return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         }
 
+        function ekstrakKodeQRDariCanvas(img) {
+            if (typeof jsQR === 'undefined') return '';
+            const ukuranUji = [1200, 900, 1600, 600];
+            for (const dim of ukuranUji) {
+                const canvas = document.createElement('canvas');
+                const rasio = dim / Math.max(img.width, img.height);
+                canvas.width = Math.round(img.width * rasio);
+                canvas.height = Math.round(img.height * rasio);
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const hasil = jsQR(imageData.data, imageData.width, imageData.height, {
+                    inversionAttempts: 'attemptBoth'
+                });
+                if (hasil && hasil.data && hasil.data.startsWith('000201')) {
+                    return hasil.data.trim();
+                }
+            }
+            return '';
+        }
+
+        function salinKodeQRISAsli() {
+            const inputRaw = document.getElementById('output-qris-raw-code');
+            if (!inputRaw || !inputRaw.value) return;
+            inputRaw.select();
+            document.execCommand('copy');
+            playTone('click');
+        }
+
         function renderQRCodePembayaran() {
             const container = document.getElementById('qris-canvas-container');
             const warnBox = document.getElementById('qris-setup-warning');
             if (!container) return;
             container.innerHTML = "";
+            if (warnBox) warnBox.classList.add('hidden');
 
-            // Prioritas 1: Render vector QR HD dari kode string asli 000201... (100% tajam & valid di semua e-wallet)
-            if (qrisPayloadAsliTersimpan && typeof QRCode !== 'undefined') {
-                if (warnBox) {
-                    const extractedBox = document.getElementById('qris-extracted-box');
-                    const outputRaw = document.getElementById('output-qris-raw-code');
-                    if (extractedBox && outputRaw) {
-                        outputRaw.value = qrisPayloadAsliTersimpan;
-                        extractedBox.classList.remove('hidden');
-                    }
-                }
+            // Prioritas 1: Gambar QRIS asli yang diunggah admin & tersinkron ke Supabase
+            if (qrisFotoDataUrlTersimpan) {
+                container.innerHTML = `<img src="${qrisFotoDataUrlTersimpan}" alt="QRIS cpnsarenagame, Konter" class="w-full h-full object-contain" style="image-rendering: pixelated;">`;
+                return;
+            }
+
+            // Prioritas 2: QRIS HD Permanen (Langsung tampil siap scan untuk setiap pengguna baru tanpa upload apa pun)
+            const payloadAktif = qrisPayloadAsliTersimpan || DEFAULT_QRIS_PAYLOAD;
+            if (typeof QRCode !== 'undefined') {
                 new QRCode(container, {
-                    text: qrisPayloadAsliTersimpan,
-                    width: 168,
-                    height: 168,
+                    text: payloadAktif,
+                    width: 164,
+                    height: 164,
                     colorDark: "#000000",
                     colorLight: "#ffffff",
                     correctLevel: QRCode.CorrectLevel.M
                 });
-                return;
-            }
-
-            // Prioritas 2: Gambar hasil crop QR jika tersedia
-            if (qrisFotoDataUrlTersimpan) {
-                if (warnBox) warnBox.classList.add('hidden');
-                container.innerHTML = `<img src="${qrisFotoDataUrlTersimpan}" alt="QRIS cpnsarenagame, Konter" class="w-full h-full object-contain">`;
-                return;
-            }
-
-            if (warnBox) warnBox.classList.remove('hidden');
-            container.innerHTML = `<div class="text-[10px] text-rose-700 font-extrabold text-center p-2 leading-snug">Foto QRIS Asli Belum Dipilih.<br>Klik "Pilih Foto QRIS dari Galeri" di atas.</div>`;
-        }
-
-        async function catatTagihanPendingKeSupabase(email, orderId) {
-            if (!supabaseDb) return;
-            try {
-                // Cek dulu apakah email ini sudah berstatus PAID agar tidak tertimpa menjadi PENDING
-                const { data: existing } = await supabaseDb
-                    .from('langganan_pro')
-                    .select('status')
-                    .eq('email', email)
-                    .maybeSingle();
-
-                if (existing && existing.status === 'PAID') {
-                    statusPembayaran = 'PAID';
-                    localStorage.setItem('cpns_arena_payment_status', 'PAID');
-                    return;
-                }
-
-                await supabaseDb.from('langganan_pro').upsert({
-                    order_id: orderId,
-                    email: email,
-                    nama_peserta: ambilNamaPeserta(),
-                    nominal: nominalTagihanAktif,
-                    kode_promo: kodePromoAktif || null,
-                    status: 'PENDING',
-                    updated_at: new Date().toISOString()
-                }, { onConflict: 'email' });
-            } catch (err) {
-                console.warn('Gagal mencatat tagihan PENDING ke Supabase:', err);
             }
         }
 
@@ -2209,14 +2258,15 @@
 
         function unduhGambarQRIS() {
             playTone('click');
-            if (!qrisFotoDataUrlTersimpan) {
-                togglePengaturanQRISAsli();
-                return;
-            }
+            const qrCanvas = document.querySelector('#qris-canvas-container canvas');
+            const qrImg = document.querySelector('#qris-canvas-container img');
+            const dataUrl = qrCanvas ? qrCanvas.toDataURL('image/png') : (qrImg ? qrImg.src : qrisFotoDataUrlTersimpan);
+
+            if (!dataUrl) return;
 
             const link = document.createElement('a');
-            link.href = qrisFotoDataUrlTersimpan;
-            link.download = `QRIS-cpnsarenagame-Konter-${nominalTagihanAktif}.jpg`;
+            link.href = dataUrl;
+            link.download = `QRIS-cpnsarenagame-Konter-${nominalTagihanAktif}.png`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
