@@ -6,8 +6,10 @@
     <title>CPNS Arena - Game Latihan Tes SKD (TWK, TIU, TKP)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- QRCode.js untuk membuat gambar QRIS dinamis langsung di browser -->
+    <!-- QRCode.js untuk membuat gambar QRIS HD tajam langsung di browser -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- jsQR untuk mengekstrak kode asli QRIS 000201... dari foto galeri secara otomatis -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
     <!-- Tone.js untuk efek suara tanpa URL eksternal -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <!-- Supabase JS Client -->
@@ -604,6 +606,27 @@
                     </div>
                 </div>
 
+                <!-- Peringatan Jika Foto/Kode QRIS Asli Belum Dipasang -->
+                <div id="qris-setup-warning" class="hidden bg-amber-950/80 border border-amber-400/70 rounded-xl p-3 space-y-2.5 text-left">
+                    <div class="text-[11px] font-extrabold text-amber-300">
+                        📸 Pilih Foto Kartu QRIS Aslimu (Otomatis Ekstrak Kode HD)
+                    </div>
+                    <p class="text-[10px] text-amber-100 leading-relaxed">
+                        Pilih foto kartu QRIS <b>cpnsarenagame, Konter</b> (`IMG_9521.jpeg`) dari galeri. Sistem akan otomatis membaca kode asli di dalamnya dan mencetak QR tajam beresolusi tinggi:
+                    </p>
+                    <label class="game-btn w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🖼️ Pilih Foto QRIS dari Galeri</span>
+                        <input type="file" id="input-file-qris-asli" accept="image/*" onchange="handleUploadFotoQRIS(event)" class="hidden">
+                    </label>
+                    <div id="qris-extracted-box" class="hidden pt-2 border-t border-amber-500/30 space-y-1.5">
+                        <div class="text-[10px] font-bold text-emerald-300">✅ Kode QRIS Asli Berhasil Diekstrak! (Salin &amp; kirim kode ini di chat agar terpasang permanen untuk semua user):</div>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="output-qris-raw-code" readonly class="flex-1 bg-slate-950 border border-emerald-500/50 rounded-lg px-2 py-1 text-[10px] font-mono-num text-emerald-300">
+                            <button type="button" onclick="salinKodeQRISAsli()" class="bg-emerald-400 text-slate-950 font-extrabold text-[10px] px-2.5 py-1 rounded-lg cursor-pointer">Salin</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Badge E-Wallet & Bank yang Didukung -->
                 <div class="flex flex-wrap items-center justify-center gap-1.5">
                     <span class="px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-300 font-extrabold text-[10px]">💙 DANA</span>
@@ -615,20 +638,27 @@
 
                 <div class="flex flex-col sm:flex-row items-center gap-4">
                     <!-- Kotak Kode QRIS -->
-                    <div class="bg-white p-3 rounded-2xl shadow-lg flex flex-col items-center mx-auto sm:mx-0 shrink-0">
-                        <div class="text-[10px] font-black text-slate-900 tracking-widest mb-1">QRIS NASIONAL</div>
-                        <div id="qris-canvas-container" class="w-36 h-36 flex items-center justify-center"></div>
-                        <span class="text-[9px] font-extrabold text-slate-800 mt-1 tracking-wider">CPNS ARENA • SCAN QR</span>
+                    <div class="bg-white p-3.5 rounded-2xl shadow-lg flex flex-col items-center mx-auto sm:mx-0 shrink-0">
+                        <div class="text-[10px] font-black text-slate-900 tracking-widest mb-0.5">QRIS NASIONAL</div>
+                        <div class="text-[8px] font-bold text-slate-600 mb-1.5">NMID: ID1026673540658</div>
+                        <div id="qris-canvas-container" class="w-44 h-44 flex items-center justify-center overflow-hidden rounded-xl bg-white p-1"></div>
+                        <span class="text-[9px] font-extrabold text-slate-800 mt-1.5 tracking-wider">SATU QRIS UNTUK SEMUA</span>
                     </div>
 
                     <div class="space-y-2.5 text-center sm:text-left flex-1 w-full">
-                        <div class="text-xs font-extrabold text-amber-300" id="qris-merchant-label">CPNS ARENA INDONESIA</div>
+                        <div>
+                            <div class="text-xs font-extrabold text-amber-300" id="qris-merchant-label">cpnsarenagame, Konter</div>
+                            <div class="text-[10px] font-mono-num text-slate-400">NMID: ID1026673540658 • A01</div>
+                        </div>
                         <p class="text-[11px] text-slate-300 leading-relaxed">
-                            Buka aplikasi <b>DANA</b>, <b>GoPay</b>, <b>Bank Jago</b>, atau <b>ShopeePay</b>, pilih menu <b>Scan / Bayar QRIS</b>, lalu transfer sesuai nominal.
+                            Buka aplikasi <b>DANA</b>, <b>GoPay</b>, <b>Bank Jago</b>, atau <b>ShopeePay</b>, pilih menu <b>Scan / Bayar QRIS</b>, lalu masukkan nominal <b id="qris-instruksi-nominal" class="text-emerald-300">Rp 20.000</b>.
                         </p>
                         <div class="grid grid-cols-1 sm:flex sm:flex-wrap justify-center sm:justify-start gap-2 pt-1">
                             <button type="button" onclick="unduhGambarQRIS()" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2.5 rounded-xl border border-slate-700 cursor-pointer">
                                 ⬇️ Simpan Gambar QR
+                            </button>
+                            <button type="button" onclick="togglePengaturanQRISAsli()" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-3 py-2.5 rounded-xl border border-amber-400/40 cursor-pointer">
+                                🖼️ Upload / Ganti Foto QRIS
                             </button>
                             <button type="button" id="btn-konfirmasi-qris" onclick="konfirmasiPembayaranQRIS()" class="game-btn w-full sm:w-auto bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl cursor-pointer">
                                 🔍 Cek Status &amp; Sudah Bayar
@@ -1924,11 +1954,106 @@
         }
 
         // ==================== SISTEM LANGGANAN (QRIS UNIVERSAL + EMAIL) ====================
-        // Ganti QRIS_STATIC_PAYLOAD dengan string QRIS merchant asli milikmu (dari GoPay Merchant / DANA Bisnis / Bank Jago / Midtrans)
-        const QRIS_STATIC_PAYLOAD = "00020101021126570011ID.CO.QRIS.WWW011893600914300000000002152026000000000010303UMI51440014ID.CO.QRIS.WWW0215ID10202600000010303UMI5204829953033605802ID5919CPNS ARENA INDONESIA6013JAKARTA PUSAT6105101106304A1B2";
-        const QRIS_MERCHANT_NAME = "CPNS ARENA INDONESIA";
+        // Data Merchant QRIS Resmi: cpnsarenagame, Konter (NMID: ID1026673540658)
+        const QRIS_MERCHANT_NAME = "cpnsarenagame, Konter";
+        const QRIS_NMID = "ID1026673540658";
+        let qrisPayloadAsliTersimpan = localStorage.getItem('cpns_arena_qris_raw_payload') || '';
+        let qrisFotoDataUrlTersimpan = localStorage.getItem('cpns_arena_qris_image_data') || '';
         let nominalTagihanAktif = 20000;
         let kodePromoAktif = "";
+
+        function ekstrakKodeQRDariCanvas(img) {
+            if (typeof jsQR === 'undefined') return null;
+            // Coba baca dengan beberapa skala ukuran agar QR di dalam poster penuh tetap terbaca akurat
+            const skalaList = [1000, 1400, 700, img.width];
+            for (const targetLebar of skalaList) {
+                const scale = targetLebar / img.width;
+                const w = Math.round(img.width * scale);
+                const h = Math.round(img.height * scale);
+                if (w <= 0 || h <= 0) continue;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+
+                const imageData = ctx.getImageData(0, 0, w, h);
+                const code = jsQR(imageData.data, w, h, { inversionAttempts: 'attemptBoth' });
+                if (code && code.data && code.data.startsWith('000201')) {
+                    return code.data.trim();
+                }
+            }
+            return null;
+        }
+
+        function salinKodeQRISAsli() {
+            const inputEl = document.getElementById('output-qris-raw-code');
+            if (!inputEl || !inputEl.value) return;
+            inputEl.select();
+            document.execCommand('copy');
+            playTone('correct');
+            const btn = event && event.target;
+            if (btn) {
+                const oldText = btn.innerText;
+                btn.innerText = "Tersalin!";
+                setTimeout(() => { btn.innerText = oldText; }, 1500);
+            }
+        }
+
+        function handleUploadFotoQRIS(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    // 1. Ekstrak string QRIS EMVCo asli (000201...) menggunakan jsQR
+                    const kodeAsli = ekstrakKodeQRDariCanvas(img);
+
+                    if (kodeAsli) {
+                        qrisPayloadAsliTersimpan = kodeAsli;
+                        localStorage.setItem('cpns_arena_qris_raw_payload', kodeAsli);
+
+                        const extractedBox = document.getElementById('qris-extracted-box');
+                        const outputRaw = document.getElementById('output-qris-raw-code');
+                        if (extractedBox && outputRaw) {
+                            outputRaw.value = kodeAsli;
+                            extractedBox.classList.remove('hidden');
+                        }
+                    } else {
+                        // Fallback: crop bagian tengah kotak QR dari poster agar tajam dan tidak buram
+                        const canvas = document.createElement('canvas');
+                        const size = 600;
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
+                        const cropW = img.width * 0.54;
+                        const cropH = img.width * 0.54;
+                        const sx = (img.width - cropW) / 2;
+                        const sy = img.height * 0.27;
+                        ctx.drawImage(img, sx, sy, cropW, cropH, 0, 0, size, size);
+                        qrisFotoDataUrlTersimpan = canvas.toDataURL('image/png');
+                        try {
+                            localStorage.setItem('cpns_arena_qris_image_data', qrisFotoDataUrlTersimpan);
+                        } catch (err) {}
+                    }
+
+                    renderQRCodePembayaran();
+                    playTone('correct');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function togglePengaturanQRISAsli() {
+            const warnBox = document.getElementById('qris-setup-warning');
+            if (warnBox) {
+                warnBox.classList.toggle('hidden');
+            }
+        }
 
         function validasiEmailFormat(email) {
             return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -1936,22 +2061,40 @@
 
         function renderQRCodePembayaran() {
             const container = document.getElementById('qris-canvas-container');
+            const warnBox = document.getElementById('qris-setup-warning');
             if (!container) return;
             container.innerHTML = "";
 
-            const payloadDinamis = `${QRIS_STATIC_PAYLOAD}|EMAIL:${emailMemberPro || 'GUEST'}|NOMINAL:${nominalTagihanAktif}|PROMO:${kodePromoAktif || 'NORMAL'}`;
-            if (typeof QRCode !== 'undefined') {
+            // Prioritas 1: Render vector QR HD dari kode string asli 000201... (100% tajam & valid di semua e-wallet)
+            if (qrisPayloadAsliTersimpan && typeof QRCode !== 'undefined') {
+                if (warnBox) {
+                    const extractedBox = document.getElementById('qris-extracted-box');
+                    const outputRaw = document.getElementById('output-qris-raw-code');
+                    if (extractedBox && outputRaw) {
+                        outputRaw.value = qrisPayloadAsliTersimpan;
+                        extractedBox.classList.remove('hidden');
+                    }
+                }
                 new QRCode(container, {
-                    text: payloadDinamis,
-                    width: 132,
-                    height: 132,
-                    colorDark: "#0f172a",
+                    text: qrisPayloadAsliTersimpan,
+                    width: 168,
+                    height: 168,
+                    colorDark: "#000000",
                     colorLight: "#ffffff",
                     correctLevel: QRCode.CorrectLevel.M
                 });
-            } else {
-                container.innerHTML = `<div class="text-[11px] text-slate-900 font-extrabold text-center p-2">QRIS<br>Rp ${nominalTagihanAktif.toLocaleString('id-ID')}</div>`;
+                return;
             }
+
+            // Prioritas 2: Gambar hasil crop QR jika tersedia
+            if (qrisFotoDataUrlTersimpan) {
+                if (warnBox) warnBox.classList.add('hidden');
+                container.innerHTML = `<img src="${qrisFotoDataUrlTersimpan}" alt="QRIS cpnsarenagame, Konter" class="w-full h-full object-contain">`;
+                return;
+            }
+
+            if (warnBox) warnBox.classList.remove('hidden');
+            container.innerHTML = `<div class="text-[10px] text-rose-700 font-extrabold text-center p-2 leading-snug">Foto QRIS Asli Belum Dipilih.<br>Klik "Pilih Foto QRIS dari Galeri" di atas.</div>`;
         }
 
         async function catatTagihanPendingKeSupabase(email, orderId) {
@@ -2066,15 +2209,14 @@
 
         function unduhGambarQRIS() {
             playTone('click');
-            renderQRCodePembayaran();
-            const canvas = document.querySelector('#qris-canvas-container canvas');
-            const img = document.querySelector('#qris-canvas-container img');
-            const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
-            if (!url) return;
+            if (!qrisFotoDataUrlTersimpan) {
+                togglePengaturanQRISAsli();
+                return;
+            }
 
             const link = document.createElement('a');
-            link.href = url;
-            link.download = `QRIS-CPNS-Arena-${nominalTagihanAktif}.png`;
+            link.href = qrisFotoDataUrlTersimpan;
+            link.download = `QRIS-cpnsarenagame-Konter-${nominalTagihanAktif}.jpg`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -2320,6 +2462,8 @@
                 `;
                 document.getElementById('nominal-qris-badge').innerText = "Rp 15.000";
                 document.getElementById('label-tombol-bayar-qris').innerText = "Bayar Sekarang (Rp 15.000)";
+                const instruksiNomEl = document.getElementById('qris-instruksi-nominal');
+                if (instruksiNomEl) instruksiNomEl.innerText = "Rp 15.000";
                 renderQRCodePembayaran();
                 feedback.innerText = "✅ Kode promo CPNSPRO aktif! Nominal QRIS otomatis berubah menjadi Rp 15.000.";
                 feedback.className = "text-xs text-emerald-400 font-bold";
